@@ -6,14 +6,15 @@ package losertree
 
 import "unsafe"
 
-// sliceLeaves returns a pointer to the first element of s.
-// Similar to unsafe.SliceData(s).
+// sliceLeavesInt returns a pointer to the first leaf of s.
+// It is equivalent to `unsafe.SliceData(s)`; the caller must keep s alive.
 func sliceLeavesInt(s []leafInt) *leafInt {
 	return unsafe.SliceData(s)
 }
 
-// indLeaf returns a pointer to the ith leaf, starting from s.
-// It is equivalent to &s[i], but skips bounds checking.
+// indLeafInt returns a pointer to the ith leaf, starting from s.
+// It is equivalent to &s[i], but skips bounds checking; the caller must keep
+// s alive and i in range.
 func indLeafInt(s *leafInt, i int) *leafInt {
 	return (*leafInt)(unsafe.Add(unsafe.Pointer(s), uintptr(i)*unsafe.Sizeof(*s)))
 }
