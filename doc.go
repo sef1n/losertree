@@ -13,5 +13,5 @@
 // is the honest cost of dropping unsafe in the hot loop.
 //
 // The unsafe implementation is guarded by
-// `go test -gcflags=all=-d=checkptr=2` and a fuzz test against sort.Ints.
+// `go test -gcflags=all=-d=checkptr=2` and a fuzz test against slices.Sort.
 package losertree
