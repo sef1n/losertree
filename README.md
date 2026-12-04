@@ -25,12 +25,14 @@ The path from any leaf to the root is just `i >> 1` -
 no level arithmetic in the hot loop.
 
 - **Two flat slices.**
-`leaves []leaf` and `nodes []leafInd`.
-No pointers, no per-node allocations, no GC scanning of the tree.
+  `leaves []leaf` and `nodes []Index`. No pointer-based nodes, no per-node
+  allocations, no per-node pointer graph for the GC to scan. `leaf` is an
+  internal generic type; the public tree is a generated concrete `int`
+  variant.
 
-- **`int` keys, no abstractions.**
-`battle` is a single inlined function of two compares.
-No `Sequence` interface, no function-pointer callback, no type switch.
+- **`int` keys, no abstractions in the hot path.**
+  `initBattle*` / `popBattle*` are tiny inlined comparison helpers.
+  No `Sequence` interface, no function-pointer callback, no type switch.
 
 - **Streaming API.**
 `Peek` → `Upd`/`Kill` → `Pop`.
