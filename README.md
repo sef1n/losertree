@@ -2,8 +2,11 @@
 
 Loser tree (tournament tree) for k-way merge in Go.
 
-Zero dependencies. `int` keys.
-No generics, no callbacks, no interface dispatch in the hot path.
+- Zero runtime dependencies (standard library only).
+- `int` keys.
+- No generics in the public API, no callbacks, no interface dispatch in the hot path.
+- `unsafe`-based, bounds-check-free indexing (the only implementation shipped).
+- One tree per goroutine; not safe for concurrent use.
 
 ## Why
 
