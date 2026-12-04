@@ -12,9 +12,9 @@ Loser tree (tournament tree) for k-way merge in Go.
 
 `k`-way merge is the bottleneck of every external merge sort:
 for each emitted record the tree does `log₂ k` comparisons.
-`losertree` is a minimal,allocation-free loser tree tuned exactly for
-that loop — `int` keys, two contiguous slices, a single inlined `battle`.
-It is 16–90% faster than `go-loser` in the merge loop (48% geomean)
+`losertree` is a minimal loser tree with an allocation-free merge loop,
+tuned exactly for that workload — `int` keys, two contiguous slices, tiny
+inlined comparison helpers. It is 16–90% faster than `go-loser` in the merge loop (48% geomean)
 and 11–14× faster than `container/heap` (see [Benchmarks](#benchmarks)).
 
 ## Features
