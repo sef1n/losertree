@@ -61,6 +61,10 @@ One tree per goroutine; no locks, no atomics.
 go get github.com/sef1n/losertree
 ```
 
+Requires Go 1.27.1 or newer (see [`go.mod`](go.mod)). The module has no
+runtime dependencies; the other modules in `go.mod` are used only by
+tests and benchmarks.
+
 ## Quick Start
 
 ```go
