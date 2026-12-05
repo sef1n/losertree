@@ -41,7 +41,8 @@ no level arithmetic in the hot loop.
   and advances them by index.
 
 - **`math.MaxInt` is a valid key.**
-Liveness is an `alive` flag on each leaf, not a sentinel value.
+  Liveness is an `alive` flag on each leaf, so a live `math.MaxInt` beats
+  a dead leaf. Dead leaves carry `math.MaxInt` as the sentinel.
 
 - **Deterministic tie-break.**
 On equal keys the left leaf wins, so the merge preserves source order.
