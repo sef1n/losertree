@@ -53,7 +53,7 @@ Only the `unsafe` implementation is shipped. The `safe` build behind
 for the rationale, or use `go-loser` if you need pure Go.
 
 - **Not goroutine-safe.**
-One tree per goroutine; no locks, no atomics.
+  One tree per goroutine; no locks, no atomics.
 
 ## Install
 
