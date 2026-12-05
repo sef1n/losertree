@@ -103,6 +103,11 @@ func merge(streams [][]int) []int {
  }
  return out
 }
+
+func main() {
+ fmt.Println(merge([][]int{{1, 4, 7}, {2, 5}, {3, 6, 8, 9}}))
+ // [1 2 3 4 5 6 7 8 9]
+}
 ```
 
 ## Benchmarks
