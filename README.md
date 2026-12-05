@@ -84,7 +84,7 @@ func merge(streams [][]int) []int {
  }
 
  tree, ind, ok := losertree.InitInt(initial)
- if tree == nil {
+ if !ok {
   return nil
  }
 
