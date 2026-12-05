@@ -35,9 +35,10 @@ no level arithmetic in the hot loop.
   No `Sequence` interface, no function-pointer callback, no type switch.
 
 - **Streaming API.**
-`Peek` → `Upd`/`Kill` → `Pop`.
-The caller owns the sequences (files, readers, in-memory slices)
-and advances them by index.
+  `InitInt` returns the first winner; then the caller reads the winning
+  source, advances it, calls `Upd`/`Kill`, and calls `Pop` for the next
+  winner. The caller owns the sequences (files, readers, in-memory slices)
+  and advances them by index.
 
 - **`math.MaxInt` is a valid key.**
 Liveness is an `alive` flag on each leaf, not a sentinel value.
