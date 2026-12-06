@@ -71,6 +71,8 @@ tests and benchmarks.
 package main
 
 import (
+ "fmt"
+
  "github.com/sef1n/losertree"
 )
 
