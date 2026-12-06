@@ -112,6 +112,9 @@ func main() {
 }
 ```
 
+`InitInt` copies the initial keys; the caller still owns and advances the
+streams.
+
 ## Benchmarks
 
 Merge of `k` sorted `int` streams of `n` values against
