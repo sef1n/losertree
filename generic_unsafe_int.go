@@ -40,8 +40,9 @@ func InitInt(values []int) (t *LoserTreeInt, ind Index, ok bool) {
 	nodes := sliceNodes(t.nodesSlice)
 	winners := sliceNodes(winnersSlice)
 
-	t.leavesPtr = leaves
-	t.nodesPtr = nodes
+	// doesn't do anything for safe version
+	t.adapter_pasteLeavesPtr(leaves)
+	t.adapter_pasteNodesPtr(nodes)
 
 	for p := ext - 1; p >= 1; p-- {
 		i, j := *indNode(winners, p*2), *indNode(winners, p*2+1)

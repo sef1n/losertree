@@ -18,3 +18,11 @@ func sliceLeavesInt(s []leafInt) *leafInt {
 func indLeafInt(s *leafInt, i int) *leafInt {
 	return (*leafInt)(unsafe.Add(unsafe.Pointer(s), uintptr(i)*unsafe.Sizeof(*s)))
 }
+
+func (t *LoserTreeInt) adapter_pasteLeavesPtr(ptr *leafInt) {
+	t.leavesPtr = ptr
+}
+
+func (t *LoserTreeInt) adapter_pasteNodesPtr(ptr *Index) {
+	t.nodesPtr = ptr
+}
