@@ -7,6 +7,7 @@
 // generic_unsafe.tmpl are reused.
 package generic
 
+//go:generate genny -in=generic_unsafe_structs.tmpl -pkg=losertree -out=../generic_unsafe_int_structs.go gen "GTYPE=int"
 //go:generate genny -in=generic_unsafe.tmpl -pkg=losertree -out=../generic_unsafe_int.go gen "GTYPE=int"
 //go:generate genny -in=generic_unsafe_int.tmpl -pkg=losertree -out=../generic_unsafe_int_spec.go gen "GTYPE=int"
 //go:generate genny -in=generic_unsafe_helpers.tmpl -pkg=losertree -out=../generic_unsafe_int_helpers.go gen "GTYPE=int"

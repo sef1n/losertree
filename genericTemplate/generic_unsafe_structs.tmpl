@@ -1,0 +1,25 @@
+package losertree
+
+// leafGTYPE is a participant of a [LoserTreeGTYPE].
+//
+// It is an alias for the shared leaf type instantiated with the key type,
+// so the leaf structure itself is not generated.
+type leafGTYPE = leaf[GTYPE]
+
+// [LoserTreeGTYPE] is a tournament tree in which each internal node
+// stores the index of the leaf that lost the comparison.
+// The overall winner is kept in the winner field.
+type LoserTreeGTYPE struct {
+	// nodesPtr stores the indices of leaves.
+	nodesPtr *Index
+	// leavesPtr are the comparison participants.
+	leavesPtr *leafGTYPE
+
+	// headers of slices to prevent garbage collection.
+	nodesSlice  []Index
+	leavesSlice []leafGTYPE
+
+	// winner is the current minimum, exposed to the caller.
+	winner Index
+}
+
