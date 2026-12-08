@@ -36,7 +36,7 @@ func InitGTYPE(values []GTYPE) (t *LoserTreeGTYPE, ind Index, ok bool) {
 	nodes := sliceNodes(t.nodesSlice)
 	winners := sliceNodes(winnersSlice)
 
-// doesn't do anything for safe version
+  // doesn't do anything for safe version
 	t.adapter_pasteLeavesPtr(leaves)
   t.adapter_pasteNodesPtr(nodes)
 
