@@ -28,29 +28,29 @@ type LoserTreeGTYPE struct {
 }
 
 // common_funcs.go
-func nextPowerOfTwo(n int) int
-func initNodes(ext int) []Index
-func initWinners(nodes []Index, ext int) []Index
+func nextPowerOfTwo(n int) int                   { panic("stub") }
+func initNodes(ext int) []Index                  { panic("stub") }
+func initWinners(nodes []Index, ext int) []Index { panic("stub") }
 
 // common_unsafe.go
-func sliceNodes(s []Index) *Index
-func indNode(s *Index, i int) *Index
+func sliceNodes(s []Index) *Index    { panic("stub") }
+func indNode(s *Index, i int) *Index { panic("stub") }
 
 // generic_common.tmpl
-func InitGTYPE(values []GTYPE) (t *LoserTreeGTYPE, ind Index, ok bool)
-func initLeavesGTYPE(values []GTYPE, ext int) []leafGTYPE
-func (t *LoserTreeGTYPE) Upd(next GTYPE)
-func (t *LoserTreeGTYPE) Kill()
-func (t *LoserTreeGTYPE) Pop() (ind Index, ok bool)
-func (t *LoserTreeGTYPE) String() string
+func InitGTYPE(values []GTYPE) (t *LoserTreeGTYPE, ind Index, ok bool) { panic("stub") }
+func initLeavesGTYPE(values []GTYPE, ext int) []leafGTYPE              { panic("stub") }
+func (t *LoserTreeGTYPE) Upd(next GTYPE)                               { panic("stub") }
+func (t *LoserTreeGTYPE) Kill()                                        { panic("stub") }
+func (t *LoserTreeGTYPE) Pop() (ind Index, ok bool)                    { panic("stub") }
+func (t *LoserTreeGTYPE) String() string                               { panic("stub") }
 
 // generic_unsafe_int.tmpl (type-specific sentinel and battle functions)
-func deadValGTYPE() GTYPE
-func initBattleGTYPE(i, j leafGTYPE, ii, ji Index) (winner, loser Index)
-func popBattleGTYPE(i, j leafGTYPE, ii, ji Index) (winner, loser Index)
+func deadValGTYPE() GTYPE                                                { panic("stub") }
+func initBattleGTYPE(i, j leafGTYPE, ii, ji Index) (winner, loser Index) { panic("stub") }
+func popBattleGTYPE(i, j leafGTYPE, ii, ji Index) (winner, loser Index)  { panic("stub") }
 
 // generic_unsafe_adapters.tmpl / generic_safe_adapters.tmpl
-func sliceLeavesGTYPE(s []leafGTYPE) *leafGTYPE
-func indLeafGTYPE(s *leafGTYPE, i int) *leafGTYPE
-func (t *LoserTreeGTYPE) adapter_pasteLeavesPtr(ptr *leafGTYPE)
-func (t *LoserTreeGTYPE) adapter_pasteNodesPtr(ptr *Index)
+func sliceLeavesGTYPE(s []leafGTYPE) *leafGTYPE                 { panic("stub") }
+func indLeafGTYPE(s *leafGTYPE, i int) *leafGTYPE               { panic("stub") }
+func (t *LoserTreeGTYPE) adapter_pasteLeavesPtr(ptr *leafGTYPE) { panic("stub") }
+func (t *LoserTreeGTYPE) adapter_pasteNodesPtr(ptr *Index)      { panic("stub") }
