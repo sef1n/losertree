@@ -1,4 +1,4 @@
-package losertree
+package GPACKAGE
 
 import (
 	"fmt"
@@ -36,9 +36,9 @@ func InitGTYPE(values []GTYPE) (t *LoserTreeGTYPE, ind Index, ok bool) {
 	nodes := sliceNodes(t.nodesSlice)
 	winners := sliceNodes(winnersSlice)
 
-  // doesn't do anything for safe version
+	// doesn't do anything for safe version
 	t.adapter_pasteLeavesPtr(leaves)
-  t.adapter_pasteNodesPtr(nodes)
+	t.adapter_pasteNodesPtr(nodes)
 
 	for p := ext - 1; p >= 1; p-- {
 		i, j := *indNode(winners, p*2), *indNode(winners, p*2+1)

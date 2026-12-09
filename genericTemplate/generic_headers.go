@@ -1,5 +1,5 @@
 // IDE-only declarations for the genny templates in this directory.
-package losertree
+package GPACKAGE
 
 // Index is an alias for int (common_types.go).
 type Index = int
