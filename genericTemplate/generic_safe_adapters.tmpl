@@ -1,9 +1,13 @@
 package GPACKAGE
 
-func (t *LoserTreeGTYPE) adapter_pasteLeavesPtr(ptr *leafGTYPE) {
-	t.leavesPtr = ptr
+func sliceLeavesGTYPE(s []leafGTYPE) []leafGTYPE {
+	return s
 }
 
-func (t *LoserTreeGTYPE) adapter_pasteNodesPtr(ptr *Index) {
-	t.nodesPtr = ptr
+func indLeafGTYPE(s *leafGTYPE, i int) *leafGTYPE {
+	return &s[i]
 }
+
+func (t *LoserTreeGTYPE) adapter_pasteLeavesPtr(ptr []leafGTYPE) {}
+
+func (t *LoserTreeGTYPE) adapter_pasteNodesPtr(ptr []Index) {}
