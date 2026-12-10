@@ -30,13 +30,14 @@ func InitGTYPE(values []GTYPE) (t *LoserTreeGTYPE, ind Index, ok bool) {
 	t.nodesSlice = initNodes(ext)
 	winnersSlice := initWinners(t.nodesSlice, ext)
 
-	// unsafe initWinners
-	// to avoid bounds checking
+	// leaves, nodes, winners are pointers in unsafe, and slices in safe versions.
+	// (generic_headers.go keeps unsafe headers)
 	leaves := sliceLeavesGTYPE(t.leavesSlice)
 	nodes := sliceNodes(t.nodesSlice)
 	winners := sliceNodes(winnersSlice)
 
 	// doesn't do anything for safe version
+	// params types depends on build tags.
 	t.adapter_pasteLeavesPtr(leaves)
 	t.adapter_pasteNodesPtr(nodes)
 
