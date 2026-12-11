@@ -10,7 +10,7 @@ func sliceLeavesInt(s []leafInt) []leafInt {
 	return s
 }
 
-func indLeafInt(s *leafInt, i int) *leafInt {
+func indLeafInt(s []leafInt, i int) *leafInt {
 	return &s[i]
 }
 
