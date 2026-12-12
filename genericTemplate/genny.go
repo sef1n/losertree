@@ -14,8 +14,11 @@ type GTYPE = int
 
 //go:generate genny -in=generic_common.tmpl -pkg=losertree -out=../generic_common_int.go gen "GTYPE=int GPACKAGE=losertree"
 //go:generate genny -in=generic_int.tmpl -pkg=losertree -out=../generic_int_spec.go gen "GTYPE=int GPACKAGE=losertree"
+
+//go:generate genny -in=generic_sort_api.tmpl -pkg=losertree -out=../generic_unsafe_sort_api.go gen "GTYPE=int GPACKAGE=losertree GCONSTRAINT=!safe GLEAVES_CONTAINER=leavesPtr GNODES_CONTAINER=nodesPtr"
 //go:generate genny -in=generic_unsafe_structs.tmpl -pkg=losertree -out=../generic_unsafe_int_structs.go gen "GTYPE=int GPACKAGE=losertree"
 //go:generate genny -in=generic_unsafe_adapters.tmpl -pkg=losertree -out=../generic_unsafe_int_adapters.go gen "GTYPE=int GPACKAGE=losertree"
 
+//go:generate genny -in=generic_sort_api.tmpl -pkg=losertree -out=../generic_safe_sort_api.go gen "GTYPE=int GPACKAGE=losertree GCONSTRAINT=safe GLEAVES_CONTAINER=leavesSlice GNODES_CONTAINER=nodesSlice"
 //go:generate genny -in=generic_safe_structs.tmpl -pkg=losertree -out=../generic_safe_int_structs.go gen "GTYPE=int GPACKAGE=losertree"
 //go:generate genny -in=generic_safe_adapters.tmpl -pkg=losertree -out=../generic_safe_int_adapters.go gen "GTYPE=int GPACKAGE=losertree"
