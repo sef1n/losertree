@@ -21,6 +21,12 @@ type treeInternals[V cmp.Ordered] interface {
 	leaves() []leaf[V]
 	nodes() []Index
 	winnerIndex() Index
+}
+
+// pointerTree is implemented only by variants that cache raw pointers into
+// the slices (the unsafe build). The safe build intentionally skips these
+// invariants because it has no cached pointers.
+type pointerTree[V cmp.Ordered] interface {
 	nodesPointer() *Index
 	leavesPointer() *leaf[V]
 }
@@ -52,16 +58,10 @@ func checkInvariants[V cmp.Ordered](t *testing.T, s treeVariant[V], tree treeInt
 	ll := len(leaves)
 	nl := len(nodes)
 
-	// (1) Slice && pointer aliasing.
-	// Pop reads/writes through *Ptr but
-	// GC keeps the array alive only via the Slice header.
-	// Divergence here means a silent use-after-free.
-	if tree.nodesPointer() != unsafe.SliceData(nodes) {
-		t.Fatalf("nodesPtr != unsafe.SliceData(nodesSlice)")
-	}
-	if tree.leavesPointer() != unsafe.SliceData(leaves) {
-		t.Fatalf("leavesPtr != unsafe.SliceData(leavesSlice)")
-	}
+	// (1) Slice && pointer aliasing (unsafe build only).
+	// checkPointerInvariants is a no-op under -tags safe: the safe tree
+	// has no cached pointers, so there is nothing to alias-check.
+	checkPointerInvariants(t, tree)
 
 	// (2) Layout.
 	// Pop computes the walk start as (winner + nl) >> 1;
@@ -92,5 +92,34 @@ func checkInvariants[V cmp.Ordered](t *testing.T, s treeVariant[V], tree treeInt
 		if !l.alive && l.v != s.Dead {
 			t.Fatalf("leaves[%d]: dead but v=%v, want %v", i, l.v, s.Dead)
 		}
+	}
+}
+
+// checkPointerInvariants verifies that the cached pointers alias the data of
+// their slice headers:
+//
+//	t.nodesPtr  == unsafe.SliceData(t.nodesSlice)
+//	t.leavesPtr == unsafe.SliceData(t.leavesSlice)
+//
+// In the unsafe build Pop/Upd/Kill read and write through these pointers
+// while only the slice headers keep the arrays alive, so divergence here
+// means a silent use-after-free.
+//
+// Under `-tags safe` this function intentionally does nothing: the safe tree
+// stores no cached pointers at all (only the two slice headers), so there is
+// nothing to alias-check. It detects that case with a type assertion and
+// returns without failing.
+func checkPointerInvariants[V cmp.Ordered](t *testing.T, tree treeInternals[V]) {
+	t.Helper()
+
+	p, ok := tree.(pointerTree[V])
+	if !ok {
+		return // safe build: no cached pointers, skip the check
+	}
+	if p.nodesPointer() != unsafe.SliceData(tree.nodes()) {
+		t.Fatalf("nodesPtr != unsafe.SliceData(nodesSlice)")
+	}
+	if p.leavesPointer() != unsafe.SliceData(tree.leaves()) {
+		t.Fatalf("leavesPtr != unsafe.SliceData(leavesSlice)")
 	}
 }

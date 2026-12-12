@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"reflect"
 	"testing"
-	"unsafe"
 )
 
 // wantTree is the expected internal state of a tree after Init.
@@ -58,15 +57,9 @@ func runInitTests[V cmp.Ordered](t *testing.T, s treeVariant[V], cases []initCas
 				t.Errorf("winner = %d, want %d", got.winnerIndex(), test.want.winner)
 			}
 
-			// Pointer invariants: *Ptr must alias the slice header's data.
-			if got.nodesPointer() != unsafe.SliceData(got.nodes()) {
-				t.Errorf("nodesPtr = %p, want %p (== unsafe.SliceData(nodesSlice))",
-					got.nodesPointer(), unsafe.SliceData(got.nodes()))
-			}
-			if got.leavesPointer() != unsafe.SliceData(got.leaves()) {
-				t.Errorf("leavesPtr = %p, want %p (== unsafe.SliceData(leavesSlice))",
-					got.leavesPointer(), unsafe.SliceData(got.leaves()))
-			}
+			// Pointer invariants (unsafe build only). Under -tags safe this
+			// call does nothing: the safe tree has no cached pointers.
+			checkPointerInvariants(t, got)
 
 			// Return values must match internal state.
 			if wI != got.winnerIndex() {
