@@ -5,7 +5,8 @@ Loser tree (tournament tree) for k-way merge in Go.
 - Zero runtime dependencies (standard library only).
 - `int` keys.
 - No generics in the public API, no callbacks, no interface dispatch in the hot path.
-- `unsafe`-based, bounds-check-free indexing (the only implementation shipped).
+- `unsafe`-based, bounds-check-free indexing by default; a bounds-checked
+  `safe` build is available via `-tags safe`.
 - One tree per goroutine; not safe for concurrent use.
 
 ## Why
@@ -47,10 +48,11 @@ no level arithmetic in the hot loop.
 - **Deterministic tie-break.**
 On equal keys the left leaf wins, so the merge preserves source order.
 
-- **No bounds-checked build.**
-Only the `unsafe` implementation is shipped. The `safe` build behind
-`//go:build safe` was removed during development; see [`doc.go`](doc.go)
-for the rationale, or use `go-loser` if you need pure Go.
+- **Optional bounds-checked build.**
+  The default build is `unsafe`-based. Build with `-tags safe` for a pure-Go,
+  bounds-checked variant with the same API: it keeps only the slice headers,
+  indexes them directly, and does not import `unsafe`. It trades some
+  throughput for bounds checking; the tests cover both variants.
 
 - **Not goroutine-safe.**
   One tree per goroutine; no locks, no atomics.
