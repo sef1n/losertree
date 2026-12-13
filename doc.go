@@ -1,17 +1,21 @@
 // Package losertree implements a loser tree algorithm for efficient k-way merging.
-// It uses unsafe to avoid bounds checking during slice indexing.
-// This package intentionally ships only the unsafe build.
 //
-// A bounds-checked "safe" build existed during development (behind
-// `//go:build safe`) but was removed.
+// By default it uses unsafe to avoid bounds checking during slice indexing
+// (the fastest build). A bounds-checked variant is available behind the
+// `safe` build tag:
 //
-// Maintaining two parallel implementations of Pop/Init without a
-// concrete consumer increases the number of possible bugs without any benefit.
+//	go build -tags safe
 //
-// If you need a safe build (e.g. a "no unsafe" policy), use go-loser
-// instead: it is pure Go and roughly 10–30% slower for small k, which
-// is the honest cost of dropping unsafe in the hot loop.
+// Both variants share the same algorithm and public API (InitInt, Upd, Kill,
+// Pop) but differ in their tree struct: the unsafe one caches nodesPtr and
+// leavesPtr, while the safe one keeps only the slice headers and indexes
+// them directly. The safe build does not import unsafe at all.
 //
-// The unsafe implementation is guarded by
+// Both variants are covered by the test suite:
+//
+//	go test ./...
+//	go test -tags safe ./...
+//
+// The unsafe build is additionally guarded by
 // `go test -gcflags=all=-d=checkptr=2` and a fuzz test against slices.Sort.
 package losertree
