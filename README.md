@@ -67,6 +67,27 @@ Requires Go 1.27.1 or newer (see [`go.mod`](go.mod)). The module has no
 runtime dependencies; the other modules in `go.mod` are used only by
 tests and benchmarks.
 
+## Build variants
+
+The default build uses `unsafe` for bounds-check-free indexing:
+
+```sh
+go build ./...
+```
+
+For a pure-Go, bounds-checked build (no `unsafe` import):
+
+```sh
+go build -tags safe ./...
+go test -tags safe ./...
+```
+
+Both variants share the same public API and algorithm. They differ only in
+the tree struct: the unsafe build caches `nodesPtr`/`leavesPtr`, the safe
+build keeps just the two slice headers and indexes them with normal bounds
+checking. The `safe` build trades some merge-loop throughput for that
+safety; the benchmarks below are for the default unsafe build.
+
 ## Quick Start
 
 ```go
@@ -125,7 +146,7 @@ library's [`container/heap`](https://pkg.go.dev/container/heap).
 Only the merge loop is timed — exactly `k·n` steps per iteration,
 construction is outside the measured region. All three benchmarks share
 the same names and shapes; see [`benchmarks/`](benchmarks/) for the full
-fairness contract.
+fairness contract. Measured with the default (unsafe) build.
 
 Environment: `linux/amd64`, Intel Core i5-11400F,
 `BCount=10`, `BTime=1s`, `benchstat` medians.
