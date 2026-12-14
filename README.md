@@ -61,6 +61,56 @@ On equal keys the left leaf wins, so the merge preserves source order.
 - **Not goroutine-safe.**
   One tree per goroutine; no locks, no atomics.
 
+## Benchmarks
+
+Merge of `k` sorted `int` streams of `n` values against
+[`go-loser`](https://github.com/bboreham/go-loser) and the standard
+library's [`container/heap`](https://pkg.go.dev/container/heap).
+Only the merge loop is timed — exactly `k·n` steps per iteration,
+construction is outside the measured region. All benchmarks share the
+same names and shapes; see [`benchmarks/`](benchmarks/) for the full
+fairness contract. Both `losertree` builds (unsafe by default and safe
+via `-tags safe`) are measured.
+
+Environment: `linux/amd64`, Intel Core i5-11400F,
+15 runs per benchmark, `BTime=1s`, `benchstat` medians.
+
+| `k` | `n` | `losertree` (unsafe) | `losertree` (safe) | `go-loser` | `container/heap` |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 4 | 100 | **2.03 µs** | 3.07 µs (+51%) | 3.58 µs (+76%) | 21.1 µs (+939%) |
+| 4 | 1 000 | **19.2 µs** | 30.1 µs (+57%) | 32.7 µs (+71%) | 207 µs (+982%) |
+| 16 | 100 | **10.2 µs** | 15.4 µs (+52%) | 15.2 µs (+50%) | 106 µs (+940%) |
+| 16 | 1 000 | **104 µs** | 153 µs (+47%) | 147 µs (+42%) | 1.07 ms (+934%) |
+| 64 | 100 | **51.8 µs** | 71.7 µs (+38%) | 69.7 µs (+34%) | 553 µs (+968%) |
+| 64 | 1 000 | **594 µs** | 698 µs (+17%) | 674 µs (+13%) | 6.83 ms (+1 049%) |
+| 256 | 100 | **247 µs** | 330 µs (+33%) | 312 µs (+26%) | 3.00 ms (+1 114%) |
+| 256 | 1 000 | **2.26 ms** | 2.94 ms (+30%) | 3.24 ms (+43%) | 32.6 ms (+1 342%) |
+| **geomean** | | **71.8 µs** | **101 µs (+40%)** | **103 µs (+43%)** | **809 µs (+1 027%)** |
+
+Values in parentheses are slowdown relative to the unsafe `losertree`
+build. `losertree` (both builds) and `go-loser` do `0 allocs/op` in the
+merge loop. The safe build is roughly on par with `go-loser`: that is the
+measured cost of bounds checking in the hot loop.
+
+`container/heap` is measured with the straightforward `heap.Interface`
+implementation from [`benchmarks/heap`](benchmarks/heap): values are
+pushed and popped through `any`, so interface boxing dominates its
+allocations. Treat it as a common baseline, not a tuned heap.
+
+Reproduce the `losertree` columns:
+
+```sh
+go test -bench=Merge -benchtime=1s -count=15 ./benchmarks/losertree/ | tee losertreeUnsafe.bench
+go test -tags safe -bench=Merge -benchtime=1s -count=15 ./benchmarks/losertree/ | tee losertreeSafe.bench
+```
+
+Reproduce the `go-loser` and `container/heap` columns:
+
+```sh
+go test -bench=Merge -benchtime=1s -count=15 ./benchmarks/goloser/ | tee goloser.bench
+go test -bench=Merge -benchtime=1s -count=15 ./benchmarks/heap/ | tee heap.bench
+```
+
 ## Install
 
 ```sh
@@ -142,53 +192,3 @@ func main() {
 
 `InitInt` copies the initial keys; the caller still owns and advances the
 streams.
-
-## Benchmarks
-
-Merge of `k` sorted `int` streams of `n` values against
-[`go-loser`](https://github.com/bboreham/go-loser) and the standard
-library's [`container/heap`](https://pkg.go.dev/container/heap).
-Only the merge loop is timed — exactly `k·n` steps per iteration,
-construction is outside the measured region. All benchmarks share the
-same names and shapes; see [`benchmarks/`](benchmarks/) for the full
-fairness contract. Both `losertree` builds (unsafe by default and safe
-via `-tags safe`) are measured.
-
-Environment: `linux/amd64`, Intel Core i5-11400F,
-15 runs per benchmark, `BTime=1s`, `benchstat` medians.
-
-| `k` | `n` | `losertree` (unsafe) | `losertree` (safe) | `go-loser` | `container/heap` |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 4 | 100 | **2.03 µs** | 3.07 µs (+51%) | 3.58 µs (+76%) | 21.1 µs (+939%) |
-| 4 | 1 000 | **19.2 µs** | 30.1 µs (+57%) | 32.7 µs (+71%) | 207 µs (+982%) |
-| 16 | 100 | **10.2 µs** | 15.4 µs (+52%) | 15.2 µs (+50%) | 106 µs (+940%) |
-| 16 | 1 000 | **104 µs** | 153 µs (+47%) | 147 µs (+42%) | 1.07 ms (+934%) |
-| 64 | 100 | **51.8 µs** | 71.7 µs (+38%) | 69.7 µs (+34%) | 553 µs (+968%) |
-| 64 | 1 000 | **594 µs** | 698 µs (+17%) | 674 µs (+13%) | 6.83 ms (+1 049%) |
-| 256 | 100 | **247 µs** | 330 µs (+33%) | 312 µs (+26%) | 3.00 ms (+1 114%) |
-| 256 | 1 000 | **2.26 ms** | 2.94 ms (+30%) | 3.24 ms (+43%) | 32.6 ms (+1 342%) |
-| **geomean** | | **71.8 µs** | **101 µs (+40%)** | **103 µs (+43%)** | **809 µs (+1 027%)** |
-
-Values in parentheses are slowdown relative to the unsafe `losertree`
-build. `losertree` (both builds) and `go-loser` do `0 allocs/op` in the
-merge loop. The safe build is roughly on par with `go-loser`: that is the
-measured cost of bounds checking in the hot loop.
-
-`container/heap` is measured with the straightforward `heap.Interface`
-implementation from [`benchmarks/heap`](benchmarks/heap): values are
-pushed and popped through `any`, so interface boxing dominates its
-allocations. Treat it as a common baseline, not a tuned heap.
-
-Reproduce the `losertree` columns:
-
-```sh
-go test -bench=Merge -benchtime=1s -count=15 ./benchmarks/losertree/ | tee losertreeUnsafe.bench
-go test -tags safe -bench=Merge -benchtime=1s -count=15 ./benchmarks/losertree/ | tee losertreeSafe.bench
-```
-
-Reproduce the `go-loser` and `container/heap` columns:
-
-```sh
-go test -bench=Merge -benchtime=1s -count=15 ./benchmarks/goloser/ | tee goloser.bench
-go test -bench=Merge -benchtime=1s -count=15 ./benchmarks/heap/ | tee heap.bench
-```
