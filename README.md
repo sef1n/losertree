@@ -5,8 +5,9 @@ Loser tree (tournament tree) for k-way merge in Go.
 - Zero runtime dependencies (standard library only).
 - `int` keys.
 - No generics in the public API, no callbacks, no interface dispatch in the hot path.
-- `unsafe`-based, bounds-check-free indexing by default; a bounds-checked
-  `safe` build is available via `-tags safe`.
+- `unsafe`-based, bounds-check-free indexing by default; an optional
+  bounds-checked `safe` build is available via `-tags safe`
+  (see [Build variants](#build-variants)).
 - One tree per goroutine; not safe for concurrent use.
 
 ## Why
@@ -15,8 +16,10 @@ Loser tree (tournament tree) for k-way merge in Go.
 for each emitted record the tree does `log₂ k` comparisons.
 `losertree` is a minimal loser tree with an allocation-free merge loop,
 tuned exactly for that workload — `int` keys, two contiguous slices, tiny
-inlined comparison helpers. It is 16–90% faster than `go-loser` in the merge loop (48% geomean)
-and 11–14× faster than `container/heap` (see [Benchmarks](#benchmarks)).
+inlined comparison helpers. The default `unsafe` build is 13–76% faster than `go-loser`
+in the merge loop (43% geomean) and 10–14× faster than `container/heap`
+(see [Benchmarks](#benchmarks)); the `safe` build is about 40% slower than
+the `unsafe` build on the geomean and roughly on par with `go-loser`.
 
 ## Features
 
@@ -51,8 +54,9 @@ On equal keys the left leaf wins, so the merge preserves source order.
 - **Optional bounds-checked build.**
   The default build is `unsafe`-based. Build with `-tags safe` for a pure-Go,
   bounds-checked variant with the same API: it keeps only the slice headers,
-  indexes them directly, and does not import `unsafe`. It trades some
-  throughput for bounds checking; the tests cover both variants.
+  indexes them directly, and does not import `unsafe`. It trades about 40%
+  merge-loop throughput on the geomean for bounds checking; the tests cover
+  both variants.
 
 - **Not goroutine-safe.**
   One tree per goroutine; no locks, no atomics.
@@ -73,6 +77,7 @@ The default build uses `unsafe` for bounds-check-free indexing:
 
 ```sh
 go build ./...
+go test ./...
 ```
 
 For a pure-Go, bounds-checked build (no `unsafe` import):
@@ -85,8 +90,8 @@ go test -tags safe ./...
 Both variants share the same public API and algorithm. They differ only in
 the tree struct: the unsafe build caches `nodesPtr`/`leavesPtr`, the safe
 build keeps just the two slice headers and indexes them with normal bounds
-checking. The `safe` build trades some merge-loop throughput for that
-safety; the benchmarks below are for the default unsafe build.
+checking. The safe build trades merge-loop throughput for bounds checking
+(about 40% slower on the geomean); the benchmarks below report both builds.
 
 ## Quick Start
 
@@ -144,9 +149,10 @@ Merge of `k` sorted `int` streams of `n` values against
 [`go-loser`](https://github.com/bboreham/go-loser) and the standard
 library's [`container/heap`](https://pkg.go.dev/container/heap).
 Only the merge loop is timed — exactly `k·n` steps per iteration,
-construction is outside the measured region. All three benchmarks share
-the same names and shapes; see [`benchmarks/`](benchmarks/) for the full
-fairness contract. Measured with the default (unsafe) build.
+construction is outside the measured region. All benchmarks share the
+same names and shapes; see [`benchmarks/`](benchmarks/) for the full
+fairness contract. Both `losertree` builds (unsafe by default and safe
+via `-tags safe`) are measured.
 
 Environment: `linux/amd64`, Intel Core i5-11400F,
 15 runs per benchmark, `BTime=1s`, `benchstat` medians.
@@ -173,9 +179,16 @@ implementation from [`benchmarks/heap`](benchmarks/heap): values are
 pushed and popped through `any`, so interface boxing dominates its
 allocations. Treat it as a common baseline, not a tuned heap.
 
-Reproduce (results go to `AllMergeBench.bench`):
+Reproduce the `losertree` columns:
 
 ```sh
-make test-bench BName="Merge" BCount=10 BTime=1s BOut="AllMergeBench.bench" \
-  BPkgs="./benchmarks/losertree/ ./benchmarks/goloser/ ./benchmarks/heap/"
+go test -bench=Merge -benchtime=1s -count=15 ./benchmarks/losertree/ | tee losertreeUnsafe.bench
+go test -tags safe -bench=Merge -benchtime=1s -count=15 ./benchmarks/losertree/ | tee losertreeSafe.bench
+```
+
+Reproduce the `go-loser` and `container/heap` columns:
+
+```sh
+go test -bench=Merge -benchtime=1s -count=15 ./benchmarks/goloser/ | tee goloser.bench
+go test -bench=Merge -benchtime=1s -count=15 ./benchmarks/heap/ | tee heap.bench
 ```
