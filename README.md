@@ -149,23 +149,24 @@ the same names and shapes; see [`benchmarks/`](benchmarks/) for the full
 fairness contract. Measured with the default (unsafe) build.
 
 Environment: `linux/amd64`, Intel Core i5-11400F,
-`BCount=10`, `BTime=1s`, `benchstat` medians.
+15 runs per benchmark, `BTime=1s`, `benchstat` medians.
 
-| `k` | `n` | `losertree` | `go-loser` | `container/heap` |
-| ---: | ---: | ---: | ---: | ---: |
-| 4 | 100 | **1.98 µs** | 3.60 µs (+82%) | 21.4 µs (+984%) |
-| 4 | 1 000 | **17.8 µs** | 33.8 µs (+90%) | 208 µs (+1 073%) |
-| 16 | 100 | **9.98 µs** | 15.6 µs (+56%) | 106 µs (+967%) |
-| 16 | 1 000 | **101 µs** | 153 µs (+52%) | 1.08 ms (+970%) |
-| 64 | 100 | **50.3 µs** | 69.4 µs (+38%) | 544 µs (+981%) |
-| 64 | 1 000 | **592 µs** | 685 µs (+16%) | 6.49 ms (+996%) |
-| 256 | 100 | **243 µs** | 317 µs (+30%) | 3.18 ms (+1 208%) |
-| 256 | 1 000 | **2.34 ms** | 3.11 ms (+33%) | 32.9 ms (+1 304%) |
-| **geomean** | | **70.3 µs** | **104 µs (+48%)** | **812 µs (+1 055%)** |
+| `k` | `n` | `losertree` (unsafe) | `losertree` (safe) | `go-loser` | `container/heap` |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 4 | 100 | **2.03 µs** | 3.07 µs (+51%) | 3.58 µs (+76%) | 21.1 µs (+939%) |
+| 4 | 1 000 | **19.2 µs** | 30.1 µs (+57%) | 32.7 µs (+71%) | 207 µs (+982%) |
+| 16 | 100 | **10.2 µs** | 15.4 µs (+52%) | 15.2 µs (+50%) | 106 µs (+940%) |
+| 16 | 1 000 | **104 µs** | 153 µs (+47%) | 147 µs (+42%) | 1.07 ms (+934%) |
+| 64 | 100 | **51.8 µs** | 71.7 µs (+38%) | 69.7 µs (+34%) | 553 µs (+968%) |
+| 64 | 1 000 | **594 µs** | 698 µs (+17%) | 674 µs (+13%) | 6.83 ms (+1 049%) |
+| 256 | 100 | **247 µs** | 330 µs (+33%) | 312 µs (+26%) | 3.00 ms (+1 114%) |
+| 256 | 1 000 | **2.26 ms** | 2.94 ms (+30%) | 3.24 ms (+43%) | 32.6 ms (+1 342%) |
+| **geomean** | | **71.8 µs** | **101 µs (+40%)** | **103 µs (+43%)** | **809 µs (+1 027%)** |
 
-Values in parentheses are slowdown relative to `losertree`. All rows
-are significant (`p=0.000`, `n=10`). `losertree` and `go-loser` do
-`0 allocs/op` in the merge loop.
+Values in parentheses are slowdown relative to the unsafe `losertree`
+build. `losertree` (both builds) and `go-loser` do `0 allocs/op` in the
+merge loop. The safe build is roughly on par with `go-loser`: that is the
+measured cost of bounds checking in the hot loop.
 
 `container/heap` is measured with the straightforward `heap.Interface`
 implementation from [`benchmarks/heap`](benchmarks/heap): values are
