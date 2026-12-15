@@ -56,19 +56,19 @@ test-cover:
 
 bench:
 	@if [ -n "$(BUnsafe)" ]; then \
-		go test -bench=$(BName) -benchtime=$(BTime) -count=$(BCount) -run='^$$' ./benchmarks/losertree/ | tee losertreeUnsafe.bench; \
+		go test -bench='$(BName)' -benchtime=$(BTime) -count=$(BCount) -run='^$$' ./benchmarks/losertree/ | tee losertreeUnsafe.bench; \
 	fi
 
 	@if [ -n "$(BSafe)" ]; then \
-		go test -bench=$(BName) -benchtime=$(BTime) -count=$(BCount) -run='^$$' -tags safe ./benchmarks/losertree/ | tee losertreeSafe.bench; \
+		go test -bench='$(BName)' -benchtime=$(BTime) -count=$(BCount) -run='^$$' -tags safe ./benchmarks/losertree/ | tee losertreeSafe.bench; \
 	fi
 
 	@if [ -n "$(BGoloser)" ]; then \
-		go test -bench=$(BName) -benchtime=$(BTime) -count=$(BCount) -run='^$$' ./benchmarks/goloser/ | tee goloser.bench; \
+		go test -bench='$(BName)' -benchtime=$(BTime) -count=$(BCount) -run='^$$' ./benchmarks/goloser/ | tee goloser.bench; \
 	fi
 
 	@if [ -n "$(BHeap)" ]; then \
-		go test -bench=$(BName) -benchtime=$(BTime) -count=$(BCount) -run='^$$' ./benchmarks/heap/ | tee heap.bench; \
+		go test -bench='$(BName)' -benchtime=$(BTime) -count=$(BCount) -run='^$$' ./benchmarks/heap/ | tee heap.bench; \
 	fi
 
 test-fuzz-cycle:
