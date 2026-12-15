@@ -55,6 +55,9 @@ test-cover:
 	$(GO) test $(TAGSp) -coverprofile=c.out ./...
 	$(GO) tool cover -func=c.out
 
+test-fuzz-cycle:
+	$(GO) test $(TAGSp) -fuzz=FuzzCycle -fuzztime=$(FTime) .
+
 bench:
 	@if [ -n "$(BUnsafe)" ]; then \
 		$(GO) test -bench='$(BName)' -benchtime=$(BTime) -count=$(BCount) -run='^$$' -benchmem ./benchmarks/losertree/ | sed -u '/^pkg:/d' | tee losertreeUnsafe.bench; \
@@ -74,7 +77,3 @@ bench:
 
 benchstat:
 	benchstat losertreeUnsafe.bench losertreeSafe.bench goloser.bench heap.bench
-
-test-fuzz-cycle:
-	$(GO) test $(TAGSp) -fuzz=FuzzCycle -fuzztime=$(FTime) .
-
