@@ -2,7 +2,7 @@
 
 SHELL := /bin/bash
 .SHELLFLAGS := -euo pipefail -c
-GO := go
+GO ?= go
 
 TAGS ?=
 TAGSp = -tags=${TAGS}
