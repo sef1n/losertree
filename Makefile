@@ -77,3 +77,7 @@ bench:
 
 benchstat:
 	benchstat losertreeUnsafe.bench losertreeSafe.bench goloser.bench heap.bench
+
+generate:
+	@command -v genny >/dev/null || { echo "install: go install github.com/cheekybits/genny@latest"; exit 1; }
+	$(GO) generate ./genericTemplate
