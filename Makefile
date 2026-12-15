@@ -71,6 +71,9 @@ bench:
 		go test -bench='$(BName)' -benchtime=$(BTime) -count=$(BCount) -run='^$$' -benchmem ./benchmarks/heap/ | sed -u '/^pkg:/d' | tee heap.bench; \
 	fi
 
+benchstat:
+	benchstat losertreeUnsafe.bench losertreeSafe.bench goloser.bench heap.bench
+
 test-fuzz-cycle:
 	go test $(TAGSp) -fuzz=FuzzCycle -fuzztime=$(FTime) .
 
