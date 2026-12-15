@@ -13,10 +13,10 @@ BCount ?= 10
 BName ?= MergePop
 
 # Packages to bench
-BUnsafe ?=
-BSafe ?=
-BGoloser ?=
-BHeap ?=
+BUnsafe ?= 1
+BSafe ?= 1
+BGoloser ?= 1
+BHeap ?= 1
 
 # Fuzz params
 FTime ?= 1m
