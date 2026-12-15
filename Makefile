@@ -9,7 +9,7 @@ TAGSp = -tags=${TAGS}
 # Bench params
 BTime ?= 1s
 BCount ?= 10
-BName ?= .
+BName ?= MergePop
 
 # Packages to bench
 BUnsafe ?=
