@@ -32,7 +32,7 @@ fmt-check:
 	fi
 
 vet:
-	go vet ./...
+	go vet $(TAGSp) ./...
 
 tidy:
 	go mod tidy -diff
