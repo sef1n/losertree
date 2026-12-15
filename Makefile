@@ -1,4 +1,4 @@
-.PHONY: check check-ci fmt fmt-check vet tidy test test-race test-ptr test-cover bench benchstat test-fuzz-cycle generate
+.PHONY: check check-ci fmt fmt-check vet tidy clean test test-race test-ptr test-cover bench benchstat test-fuzz-cycle generate
 
 SHELL := /bin/bash
 .SHELLFLAGS := -euo pipefail -c
@@ -45,6 +45,9 @@ tidy:
 
 test:
 	$(GO) test $(TAGSp) ./...
+
+clean:
+	rm -f *.bench c.out coverage.html
 
 test-race:
 	$(GO) test $(TAGSp) -race ./...
