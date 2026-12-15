@@ -2,6 +2,7 @@
 
 SHELL := /bin/bash
 .SHELLFLAGS := -euo pipefail -c
+GO := go
 
 TAGS ?=
 TAGSp = -tags=${TAGS}
@@ -36,44 +37,44 @@ fmt-check:
 	fi
 
 vet:
-	go vet $(TAGSp) ./...
+	$(GO) vet $(TAGSp) ./...
 
 tidy:
-	go mod tidy -diff
+	$(GO) mod tidy -diff
 
 test:
-	go test $(TAGSp) ./...
+	$(GO) test $(TAGSp) ./...
 
 test-race:
-	go test $(TAGSp) -race ./...
+	$(GO) test $(TAGSp) -race ./...
 
 test-ptr:
-	go test $(TAGSp) -gcflags=all=-d=checkptr=2 ./...
+	$(GO) test $(TAGSp) -gcflags=all=-d=checkptr=2 ./...
 
 test-cover:
-	go test $(TAGSp) -coverprofile=c.out ./...
-	go tool cover -func=c.out
+	$(GO) test $(TAGSp) -coverprofile=c.out ./...
+	$(GO) tool cover -func=c.out
 
 bench:
 	@if [ -n "$(BUnsafe)" ]; then \
-		go test -bench='$(BName)' -benchtime=$(BTime) -count=$(BCount) -run='^$$' -benchmem ./benchmarks/losertree/ | sed -u '/^pkg:/d' | tee losertreeUnsafe.bench; \
+		$(GO) test -bench='$(BName)' -benchtime=$(BTime) -count=$(BCount) -run='^$$' -benchmem ./benchmarks/losertree/ | sed -u '/^pkg:/d' | tee losertreeUnsafe.bench; \
 	fi
 
 	@if [ -n "$(BSafe)" ]; then \
-		go test -bench='$(BName)' -benchtime=$(BTime) -count=$(BCount) -run='^$$' -benchmem -tags safe ./benchmarks/losertree/ | sed -u '/^pkg:/d' | tee losertreeSafe.bench; \
+		$(GO) test -bench='$(BName)' -benchtime=$(BTime) -count=$(BCount) -run='^$$' -benchmem -tags safe ./benchmarks/losertree/ | sed -u '/^pkg:/d' | tee losertreeSafe.bench; \
 	fi
 
 	@if [ -n "$(BGoloser)" ]; then \
-		go test -bench='$(BName)' -benchtime=$(BTime) -count=$(BCount) -run='^$$' -benchmem ./benchmarks/goloser/ | sed -u '/^pkg:/d' | tee goloser.bench; \
+		$(GO) test -bench='$(BName)' -benchtime=$(BTime) -count=$(BCount) -run='^$$' -benchmem ./benchmarks/goloser/ | sed -u '/^pkg:/d' | tee goloser.bench; \
 	fi
 
 	@if [ -n "$(BHeap)" ]; then \
-		go test -bench='$(BName)' -benchtime=$(BTime) -count=$(BCount) -run='^$$' -benchmem ./benchmarks/heap/ | sed -u '/^pkg:/d' | tee heap.bench; \
+		$(GO) test -bench='$(BName)' -benchtime=$(BTime) -count=$(BCount) -run='^$$' -benchmem ./benchmarks/heap/ | sed -u '/^pkg:/d' | tee heap.bench; \
 	fi
 
 benchstat:
 	benchstat losertreeUnsafe.bench losertreeSafe.bench goloser.bench heap.bench
 
 test-fuzz-cycle:
-	go test $(TAGSp) -fuzz=FuzzCycle -fuzztime=$(FTime) .
+	$(GO) test $(TAGSp) -fuzz=FuzzCycle -fuzztime=$(FTime) .
 
