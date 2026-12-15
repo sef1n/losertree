@@ -3,6 +3,9 @@
 SHELL := /bin/bash
 .SHELLFLAGS := -euo pipefail -c
 
+TAGS ?=
+TAGSp = -tags=${TAGS}
+
 # Bench params
 BTime ?= 1x
 BCount ?= 1
@@ -35,16 +38,16 @@ tidy:
 	go mod tidy -diff
 
 test:
-	go test ./...
+	go test $(TAGSp) ./...
 
 test-race:
-	go test -race ./...
+	go test $(TAGSp) -race ./...
 
 test-ptr:
-	go test -gcflags=all=-d=checkptr=2 ./...
+	go test $(TAGSp) -gcflags=all=-d=checkptr=2 ./...
 
 test-cover:
-	go test -coverprofile=c.out ./...
+	go test $(TAGSp) -coverprofile=c.out ./...
 	go tool cover -func=c.out
 
 test-bench:
@@ -55,5 +58,5 @@ test-bench:
 	BENCHNAME="$(BName)" BENCHTIME=$(BTime) COUNT=$(BCount) ./benchmarks/gobench.sh $(BPkgs) | tee "$(BOut)"
 
 test-fuzz-cycle:
-	go test -fuzz=FuzzCycle -fuzztime=$(FTime) .
+	go test $(TAGSp) -fuzz=FuzzCycle -fuzztime=$(FTime) .
 
