@@ -7,11 +7,15 @@ TAGS ?=
 TAGSp = -tags=${TAGS}
 
 # Bench params
-BTime ?= 1x
-BCount ?= 1
-BOut ?= /dev/null
-BName ?=
-BPkgs ?= ./benchmarks/losertree/ ./benchmarks/goloser/
+BTime ?= 1s
+BCount ?= 10
+BName ?= .
+
+# Packages to bench
+BUnsafe ?=
+BSafe ?=
+BGoloser ?=
+BHeap ?=
 
 # Fuzz params
 FTime ?= 1m
@@ -50,12 +54,22 @@ test-cover:
 	go test $(TAGSp) -coverprofile=c.out ./...
 	go tool cover -func=c.out
 
-test-bench:
-	@if [ -z "$(BName)" ]; then \
-		echo "Usage: make test-bench BName=BenchmarkSmth BPkgs=./benchmarks/losertree/"; \
-		exit 1; \
+bench:
+	@if [ -n "$(BUnsafe)" ]; then \
+		go test -bench=$(BName) -benchtime=$(BTime) -count=$(BCount) -run='^$$' ./benchmarks/losertree/ | tee losertreeUnsafe.bench; \
 	fi
-	BENCHNAME="$(BName)" BENCHTIME=$(BTime) COUNT=$(BCount) ./benchmarks/gobench.sh $(BPkgs) | tee "$(BOut)"
+
+	@if [ -n "$(BSafe)" ]; then \
+		go test -bench=$(BName) -benchtime=$(BTime) -count=$(BCount) -run='^$$' -tags safe ./benchmarks/losertree/ | tee losertreeSafe.bench; \
+	fi
+
+	@if [ -n "$(BGoloser)" ]; then \
+		go test -bench=$(BName) -benchtime=$(BTime) -count=$(BCount) -run='^$$' ./benchmarks/goloser/ | tee goloser.bench; \
+	fi
+
+	@if [ -n "$(BHeap)" ]; then \
+		go test -bench=$(BName) -benchtime=$(BTime) -count=$(BCount) -run='^$$' ./benchmarks/heap/ | tee heap.bench; \
+	fi
 
 test-fuzz-cycle:
 	go test $(TAGSp) -fuzz=FuzzCycle -fuzztime=$(FTime) .
