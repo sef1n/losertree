@@ -1,4 +1,4 @@
-.PHONY: check check-ci fmt fmt-check vet tidy test test-race test-ptr test-cover bench benchstat test-fuzz-cycle
+.PHONY: check check-ci fmt fmt-check vet tidy test test-race test-ptr test-cover bench benchstat test-fuzz-cycle generate
 
 SHELL := /bin/bash
 .SHELLFLAGS := -euo pipefail -c
