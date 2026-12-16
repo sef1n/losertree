@@ -1,6 +1,6 @@
 module github.com/sef1n/losertree
 
-go 1.27.1
+go 1.22
 
 require (
 	github.com/AdaLogics/go-fuzz-headers v0.0.0-20240806141605-e8a1dd7889d6
