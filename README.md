@@ -97,18 +97,11 @@ implementation from [`benchmarks/heap`](benchmarks/heap): values are
 pushed and popped through `any`, so interface boxing dominates its
 allocations. Treat it as a common baseline, not a tuned heap.
 
-Reproduce the `losertree` columns:
+Reproduce the benchmarks:
 
 ```sh
-go test -bench=Merge -benchtime=1s -count=15 ./benchmarks/losertree/ | tee losertreeUnsafe.bench
-go test -tags safe -bench=Merge -benchtime=1s -count=15 ./benchmarks/losertree/ | tee losertreeSafe.bench
-```
-
-Reproduce the `go-loser` and `container/heap` columns:
-
-```sh
-go test -bench=Merge -benchtime=1s -count=15 ./benchmarks/goloser/ | tee goloser.bench
-go test -bench=Merge -benchtime=1s -count=15 ./benchmarks/heap/ | tee heap.bench
+make bench BCount=15
+make benchstat
 ```
 
 ## Install
