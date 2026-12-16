@@ -141,7 +141,7 @@ Both variants share the same public API and algorithm. They differ only in
 the tree struct: the unsafe build caches `nodesPtr`/`leavesPtr`, the safe
 build keeps just the two slice headers and indexes them with normal bounds
 checking. The safe build trades merge-loop throughput for bounds checking
-(about 40% slower on the geomean); the benchmarks below report both builds.
+(about 40% slower on the geomean); the benchmarks above report both builds.
 
 ## Quick Start
 
