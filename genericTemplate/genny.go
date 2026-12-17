@@ -12,7 +12,7 @@ package GPACKAGE
 // alias is only for editor tooling and is not part of the generated code.
 type GTYPE = int
 
-//go:generate genny -in=generic_common.tmpl -pkg=losertree -out=../generic_common_int.go gen "GTYPE=int GPACKAGE=losertree"
+//go:generate genny -in=generic_common.tmpl -pkg=losertree -out=../generic_int_common.go gen "GTYPE=int GPACKAGE=losertree"
 //go:generate genny -in=generic_int.tmpl -pkg=losertree -out=../generic_int_spec.go gen "GTYPE=int GPACKAGE=losertree"
 
 //go:generate genny -in=generic_sort_api.tmpl -pkg=losertree -out=../generic_unsafe_int_sort_api.go gen "GTYPE=int GPACKAGE=losertree GCONSTRAINT=!safe GLEAVES_CONTAINER=leavesPtr GNODES_CONTAINER=nodesPtr"
