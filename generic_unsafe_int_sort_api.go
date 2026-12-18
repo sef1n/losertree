@@ -18,7 +18,8 @@ func (t *LoserTreeInt) Upd(next int) {
 
 // Kill replaces the current winning leaf with a sentinel value.
 // A killed leaf always loses to any alive leaf.
-// After killing, the leaf's value is set to [math.MaxInt] and the leaf is marked as dead.
+// After killing, the leaf's value is set to the variant's dead sentinel
+// (deadValInt) and the leaf is marked as dead.
 // A killed leaf cannot be revived.
 //
 // Kill panics if t is nil.

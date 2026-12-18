@@ -44,7 +44,7 @@ func (t *LoserTreeGTYPE) Kill()                                        { panic("
 func (t *LoserTreeGTYPE) Pop() (ind Index, ok bool)                    { panic("stub") }
 func (t *LoserTreeGTYPE) String() string                               { panic("stub") }
 
-// generic_unsafe_int.tmpl (type-specific sentinel and battle functions)
+// type-specific templates (generic_int.tmpl, generic_float64.tmpl)
 func deadValGTYPE() GTYPE                                                { panic("stub") }
 func initBattleGTYPE(i, j leafGTYPE, ii, ji Index) (winner, loser Index) { panic("stub") }
 func popBattleGTYPE(i, j leafGTYPE, ii, ji Index) (winner, loser Index)  { panic("stub") }
