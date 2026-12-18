@@ -11,7 +11,7 @@ import "math"
 // NaN is not supported: NaN is unordered, so a tree containing NaN has
 // undefined ordering.
 func deadValGTYPE() GTYPE {
-	return math.MaxFloat64
+	return math.Inf
 }
 
 // initBattleGTYPE compares only the v field of each leaf and returns the
