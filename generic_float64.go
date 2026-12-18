@@ -6,12 +6,14 @@ package losertree
 
 import "math"
 
-// deadValFloat64 returns the dead sentinel, `math.MaxInt`.
+// deadValFloat64 returns the dead sentinel for the float64 variant.
 //
-// It must be greater than or equal to every live key so that a dead leaf
-// loses against an alive one. Liveness is tracked by the alive flag, so
-// `math.MaxInt` remains a valid live key: a live leaf with this value beats
-// a dead one.
+// It must compare greater than or equal to every supported live key so that
+// a dead leaf loses against an alive one. The sentinel is a valid live key:
+// a live leaf with this value beats a dead one.
+//
+// NaN is not supported: NaN is unordered, so a tree containing NaN has
+// undefined ordering.
 func deadValFloat64() float64 {
 	return math.MaxFloat64
 }

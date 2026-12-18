@@ -10,7 +10,7 @@ import (
 )
 
 // InitFloat64 creates a LoserTree from the given values.
-// [math.MaxInt] is treated as an ordinary (live) value.
+// A live key equal to the variant's dead sentinel still beats a dead leaf.
 //
 // If values is nil or empty, it returns (nil, 0, false).
 // Otherwise it returns the [*LoserTreeFloat64], the index of the winning leaf, and ok.
