@@ -12,24 +12,24 @@ package GPACKAGE
 // alias is only for editor tooling and is not part of the generated code.
 type GTYPE = int
 
-//go:generate genny -in=generic_common.tmpl -pkg=losertree -out=../generic_int_common.go gen "GTYPE=int GPACKAGE=losertree"
-//go:generate genny -in=generic_int.tmpl -pkg=losertree -out=../generic_int_spec.go gen "GTYPE=int GPACKAGE=losertree"
+//go:generate genny -in=generic_core.tmpl -pkg=losertree -out=../generic_core_int.go gen "GTYPE=int GPACKAGE=losertree"
+//go:generate genny -in=generic_distinct_int.tmpl -pkg=losertree -out=../generic_distinct_int.go gen "GTYPE=int GPACKAGE=losertree"
 
-//go:generate genny -in=generic_sort_api.tmpl -pkg=losertree -out=../generic_unsafe_int_sort_api.go gen "GTYPE=int GPACKAGE=losertree GCONSTRAINT=!safe GLEAVES_CONTAINER=leavesPtr GNODES_CONTAINER=nodesPtr"
+//go:generate genny -in=generic_build_dependend_sort_api.tmpl -pkg=losertree -out=../generic_unsafe_int_sort_api.go gen "GTYPE=int GPACKAGE=losertree GCONSTRAINT=!safe GLEAVES_CONTAINER=leavesPtr GNODES_CONTAINER=nodesPtr"
 //go:generate genny -in=generic_unsafe_structs.tmpl -pkg=losertree -out=../generic_unsafe_int_structs.go gen "GTYPE=int GPACKAGE=losertree"
 //go:generate genny -in=generic_unsafe_adapters.tmpl -pkg=losertree -out=../generic_unsafe_int_adapters.go gen "GTYPE=int GPACKAGE=losertree"
 
-//go:generate genny -in=generic_sort_api.tmpl -pkg=losertree -out=../generic_safe_int_sort_api.go gen "GTYPE=int GPACKAGE=losertree GCONSTRAINT=safe GLEAVES_CONTAINER=leavesSlice GNODES_CONTAINER=nodesSlice"
+//go:generate genny -in=generic_build_dependend_sort_api.tmpl -pkg=losertree -out=../generic_safe_int_sort_api.go gen "GTYPE=int GPACKAGE=losertree GCONSTRAINT=safe GLEAVES_CONTAINER=leavesSlice GNODES_CONTAINER=nodesSlice"
 //go:generate genny -in=generic_safe_structs.tmpl -pkg=losertree -out=../generic_safe_int_structs.go gen "GTYPE=int GPACKAGE=losertree"
 //go:generate genny -in=generic_safe_adapters.tmpl -pkg=losertree -out=../generic_safe_int_adapters.go gen "GTYPE=int GPACKAGE=losertree"
 
-//go:generate genny -in=generic_common.tmpl -pkg=losertree -out=../generic_float64_common.go gen "GTYPE=float64 GPACKAGE=losertree"
-//go:generate genny -in=generic_float64.tmpl -pkg=losertree -out=../generic_float64.go gen "GTYPE=float64 GPACKAGE=losertree"
+//go:generate genny -in=generic_core.tmpl -pkg=losertree -out=../generic_core_float64.go gen "GTYPE=float64 GPACKAGE=losertree"
+//go:generate genny -in=generic_distinct_float64.tmpl -pkg=losertree -out=../generic_distinct_float64.go gen "GTYPE=float64 GPACKAGE=losertree"
 
-//go:generate genny -in=generic_sort_api.tmpl -pkg=losertree -out=../generic_unsafe_float64_sort_api.go gen "GTYPE=float64 GPACKAGE=losertree GCONSTRAINT=!safe GLEAVES_CONTAINER=leavesPtr GNODES_CONTAINER=nodesPtr"
+//go:generate genny -in=generic_build_dependend_sort_api.tmpl -pkg=losertree -out=../generic_unsafe_float64_sort_api.go gen "GTYPE=float64 GPACKAGE=losertree GCONSTRAINT=!safe GLEAVES_CONTAINER=leavesPtr GNODES_CONTAINER=nodesPtr"
 //go:generate genny -in=generic_unsafe_structs.tmpl -pkg=losertree -out=../generic_unsafe_float64_structs.go gen "GTYPE=float64 GPACKAGE=losertree"
 //go:generate genny -in=generic_unsafe_adapters.tmpl -pkg=losertree -out=../generic_unsafe_float64.go gen "GTYPE=float64 GPACKAGE=losertree"
 
-//go:generate genny -in=generic_sort_api.tmpl -pkg=losertree -out=../generic_safe_float64_sort_api.go gen "GTYPE=float64 GPACKAGE=losertree GCONSTRAINT=safe GLEAVES_CONTAINER=leavesSlice GNODES_CONTAINER=nodesSlice"
+//go:generate genny -in=generic_build_dependend_sort_api.tmpl -pkg=losertree -out=../generic_safe_float64_sort_api.go gen "GTYPE=float64 GPACKAGE=losertree GCONSTRAINT=safe GLEAVES_CONTAINER=leavesSlice GNODES_CONTAINER=nodesSlice"
 //go:generate genny -in=generic_safe_structs.tmpl -pkg=losertree -out=../generic_safe_float64_structs.go gen "GTYPE=float64 GPACKAGE=losertree"
 //go:generate genny -in=generic_safe_adapters.tmpl -pkg=losertree -out=../generic_safe_float64.go gen "GTYPE=float64 GPACKAGE=losertree"
