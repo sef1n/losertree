@@ -15,7 +15,7 @@ import "math"
 // NaN is not supported: NaN is unordered, so a tree containing NaN has
 // undefined ordering.
 func deadValFloat64() float64 {
-	return math.Inf
+	return math.Inf(1)
 }
 
 // initBattleFloat64 compares only the v field of each leaf and returns the
