@@ -32,11 +32,11 @@ func nextPowerOfTwo(n int) int                   { panic("stub") }
 func initNodes(ext int) []Index                  { panic("stub") }
 func initWinners(nodes []Index, ext int) []Index { panic("stub") }
 
-// common_unsafe.go
+// common_unsafe_adapters.go
 func sliceNodes(s []Index) *Index    { panic("stub") }
 func indNode(s *Index, i int) *Index { panic("stub") }
 
-// generic_common.tmpl
+// generic_core.tmpl
 func InitGTYPE(values []GTYPE) (t *LoserTreeGTYPE, ind Index, ok bool) { panic("stub") }
 func initLeavesGTYPE(values []GTYPE, ext int) []leafGTYPE              { panic("stub") }
 func (t *LoserTreeGTYPE) Upd(next GTYPE)                               { panic("stub") }
@@ -44,12 +44,12 @@ func (t *LoserTreeGTYPE) Kill()                                        { panic("
 func (t *LoserTreeGTYPE) Pop() (ind Index, ok bool)                    { panic("stub") }
 func (t *LoserTreeGTYPE) String() string                               { panic("stub") }
 
-// type-specific templates (generic_int.tmpl, generic_float64.tmpl)
+// type-specific templates (generic_distinct_int.tmpl, generic_distinct_float64.tmpl)
 func deadValGTYPE() GTYPE                                                { panic("stub") }
 func initBattleGTYPE(i, j leafGTYPE, ii, ji Index) (winner, loser Index) { panic("stub") }
 func popBattleGTYPE(i, j leafGTYPE, ii, ji Index) (winner, loser Index)  { panic("stub") }
 
-// generic_unsafe_adapters.tmpl / generic_safe_adapters.tmpl
+// generic_unsafe.tmpl / generic_safe.tmpl
 func sliceLeavesGTYPE(s []leafGTYPE) *leafGTYPE                 { panic("stub") }
 func indLeafGTYPE(s *leafGTYPE, i int) *leafGTYPE               { panic("stub") }
 func (t *LoserTreeGTYPE) adapter_pasteLeavesPtr(ptr *leafGTYPE) { panic("stub") }
