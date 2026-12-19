@@ -8,6 +8,29 @@ package losertree
 
 import "unsafe"
 
+// leafInt is a participant of a [LoserTreeInt].
+//
+// It is an alias for the shared leaf type instantiated with the key type,
+// so the leaf structure itself is not generated.
+type leafInt = leaf[int]
+
+// [LoserTreeInt] is a tournament tree in which each internal node
+// stores the index of the leaf that lost the comparison.
+// The overall winner is kept in the winner field.
+type LoserTreeInt struct {
+	// nodesPtr stores the indices of leaves.
+	nodesPtr *Index
+	// leavesPtr are the comparison participants.
+	leavesPtr *leafInt
+
+	// headers of slices to prevent garbage collection.
+	nodesSlice  []Index
+	leavesSlice []leafInt
+
+	// winner is the current minimum, exposed to the caller.
+	winner Index
+}
+
 // sliceLeavesInt returns a pointer to the first leaf of s.
 // It is equivalent to `unsafe.SliceData(s)`; the caller must keep s alive.
 func sliceLeavesInt(s []leafInt) *leafInt {

@@ -8,6 +8,29 @@ package losertree
 
 import "unsafe"
 
+// leafFloat64 is a participant of a [LoserTreeFloat64].
+//
+// It is an alias for the shared leaf type instantiated with the key type,
+// so the leaf structure itself is not generated.
+type leafFloat64 = leaf[float64]
+
+// [LoserTreeFloat64] is a tournament tree in which each internal node
+// stores the index of the leaf that lost the comparison.
+// The overall winner is kept in the winner field.
+type LoserTreeFloat64 struct {
+	// nodesPtr stores the indices of leaves.
+	nodesPtr *Index
+	// leavesPtr are the comparison participants.
+	leavesPtr *leafFloat64
+
+	// headers of slices to prevent garbage collection.
+	nodesSlice  []Index
+	leavesSlice []leafFloat64
+
+	// winner is the current minimum, exposed to the caller.
+	winner Index
+}
+
 // sliceLeavesFloat64 returns a pointer to the first leaf of s.
 // It is equivalent to `unsafe.SliceData(s)`; the caller must keep s alive.
 func sliceLeavesFloat64(s []leafFloat64) *leafFloat64 {
