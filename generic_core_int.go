@@ -35,7 +35,7 @@ func InitInt(values []int) (t *LoserTreeInt, ind Index, ok bool) {
 	winnersSlice := initWinners(t.nodesSlice, ext)
 
 	// leaves, nodes, winners are pointers in unsafe, and slices in safe versions.
-	// (generic_headers.go keeps unsafe headers)
+	// (service_headers.go keeps unsafe headers)
 	leaves := sliceLeavesInt(t.leavesSlice)
 	nodes := sliceNodes(t.nodesSlice)
 	winners := sliceNodes(winnersSlice)
