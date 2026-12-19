@@ -3,8 +3,9 @@
 // below; edit the .tmpl files and run `go generate ./genericTemplate`.
 //
 // A new key type needs a type-specific template for deadValGTYPE and the
-// battle functions (see generic_int.tmpl and generic_float64.tmpl); the
-// remaining templates are shared by every variant.
+// battle functions (see generic_distinct_int.tmpl and
+// generic_distinct_float64.tmpl); the remaining templates are shared by
+// every variant.
 package GPACKAGE
 
 // GTYPE is a stand-in for the key type while editing templates in the IDE.
