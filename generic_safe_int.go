@@ -23,3 +23,15 @@ type LoserTreeInt struct {
 	// winner is the current minimum, exposed to the caller.
 	winner Index
 }
+
+func sliceLeavesInt(s []leafInt) []leafInt {
+	return s
+}
+
+func indLeafInt(s []leafInt, i int) *leafInt {
+	return &s[i]
+}
+
+func (t *LoserTreeInt) adapter_pasteLeavesPtr(ptr []leafInt) {}
+
+func (t *LoserTreeInt) adapter_pasteNodesPtr(ptr []Index) {}

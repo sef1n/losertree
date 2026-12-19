@@ -19,8 +19,7 @@ type GTYPE = int
 //go:generate genny -in=generic_unsafe.tmpl -pkg=losertree -out=../generic_unsafe_int.go gen "GTYPE=int GPACKAGE=losertree"
 
 //go:generate genny -in=generic_build_dependend_sort_api.tmpl -pkg=losertree -out=../generic_safe_int_sort_api.go gen "GTYPE=int GPACKAGE=losertree GCONSTRAINT=safe GLEAVES_CONTAINER=leavesSlice GNODES_CONTAINER=nodesSlice"
-//go:generate genny -in=generic_safe_structs.tmpl -pkg=losertree -out=../generic_safe_int_structs.go gen "GTYPE=int GPACKAGE=losertree"
-//go:generate genny -in=generic_safe_adapters.tmpl -pkg=losertree -out=../generic_safe_int_adapters.go gen "GTYPE=int GPACKAGE=losertree"
+//go:generate genny -in=generic_safe.tmpl -pkg=losertree -out=../generic_safe_int.go gen "GTYPE=int GPACKAGE=losertree"
 
 //go:generate genny -in=generic_core.tmpl -pkg=losertree -out=../generic_core_float64.go gen "GTYPE=float64 GPACKAGE=losertree"
 //go:generate genny -in=generic_distinct_float64.tmpl -pkg=losertree -out=../generic_distinct_float64.go gen "GTYPE=float64 GPACKAGE=losertree"
@@ -29,5 +28,4 @@ type GTYPE = int
 //go:generate genny -in=generic_unsafe.tmpl -pkg=losertree -out=../generic_unsafe_float64.go gen "GTYPE=float64 GPACKAGE=losertree"
 
 //go:generate genny -in=generic_build_dependend_sort_api.tmpl -pkg=losertree -out=../generic_safe_float64_sort_api.go gen "GTYPE=float64 GPACKAGE=losertree GCONSTRAINT=safe GLEAVES_CONTAINER=leavesSlice GNODES_CONTAINER=nodesSlice"
-//go:generate genny -in=generic_safe_structs.tmpl -pkg=losertree -out=../generic_safe_float64_structs.go gen "GTYPE=float64 GPACKAGE=losertree"
-//go:generate genny -in=generic_safe_adapters.tmpl -pkg=losertree -out=../generic_safe_float64.go gen "GTYPE=float64 GPACKAGE=losertree"
+//go:generate genny -in=generic_safe.tmpl -pkg=losertree -out=../generic_safe_float64.go gen "GTYPE=float64 GPACKAGE=losertree"
