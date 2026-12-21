@@ -21,5 +21,11 @@ func float64Variant() treeVariant[float64] {
 			}
 			return float64Tree{tree}, ind, ok
 		},
+		InvalidKey: func(v float64) string {
+			if math.IsNaN(v) {
+				return "NaN is unsupported and may cause UB"
+			}
+			return ""
+		},
 	}
 }

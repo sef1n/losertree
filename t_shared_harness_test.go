@@ -43,6 +43,12 @@ type treeVariant[V cmp.Ordered] struct {
 
 	// Init builds a tree and returns it as a treeInternals.
 	Init func(values []V) (treeInternals[V], Index, bool)
+
+	// InvalidKey returns a non-empty reason if v is outside the supported key
+	// domain. Fuzz checks it explicitly before passing generated keys to the
+	// tree: for float64, NaN is unsupported and may cause UB. Nil means every
+	// key is supported.
+	InvalidKey func(v V) string
 }
 
 // checkInvariants verifies every property that unsafe pointer arithmetic

@@ -17,6 +17,13 @@ func fuzzCycle[V cmp.Ordered](t *testing.T, s treeVariant[V], gen func(int) V, r
 	const maxStreams = 16
 	const maxStreamVals = 50
 
+	// Pre-bind the key validator to avoid nil checks in the hot loop.
+	// If InvalidKey is nil, use a no-op stub that always returns "".
+	invalidKey := func(v V) string { return "" }
+	if s.InvalidKey != nil {
+		invalidKey = s.InvalidKey
+	}
+
 	c := fuzz.NewConsumer(raw)
 	k, _ := c.GetInt()
 	k = 1 + int(uint(k))%maxStreams
@@ -30,7 +37,13 @@ func fuzzCycle[V cmp.Ordered](t *testing.T, s treeVariant[V], gen func(int) V, r
 		stream := make([]V, 1+int(uint(l))%maxStreamVals)
 		for i := range stream {
 			v, _ := c.GetInt()
-			stream[i] = gen(v)
+			key := gen(v)
+			if reason := invalidKey(key); reason != "" {
+				// Reject unsupported keys before they reach the tree:
+				// e.g. NaN is unsupported and may cause UB.
+				t.Skipf("unsupported %s key %v: %s", s.Name, key, reason)
+			}
+			stream[i] = key
 		}
 		slices.Sort(stream)
 		streams[si] = stream

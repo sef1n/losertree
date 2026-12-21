@@ -216,7 +216,8 @@ func float64PopCases() []popCase[float64] {
 			{3.5, 1, true},
 			{0, 0, false},
 		}},
-		{name: "negative infinity merges first",
+		{
+			name: "negative infinity merges first",
 			streams: [][]float64{
 				{math.Inf(-1), 0.5, 2},
 				{-1.5, 1.5, math.Inf(1)},
@@ -278,7 +279,10 @@ func FuzzCycleFloat64(f *testing.F) {
 	f.Add([]byte{0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07})
 
 	s := float64Variant()
-	gen := func(v int) float64 { return float64(v) }
+	// Explore arbitrary float64 bit patterns, including ±Inf, ±0, and
+	// fractions. NaN is rejected explicitly by float64Variant.InvalidKey
+	// before it can reach the tree (NaN is unsupported and may cause UB).
+	gen := func(v int) float64 { return math.Float64frombits(uint64(v)) }
 	f.Fuzz(func(t *testing.T, raw []byte) {
 		fuzzCycle(t, s, gen, raw)
 	})
