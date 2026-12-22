@@ -5,8 +5,8 @@ import (
 	"testing"
 )
 
-// float64InitCases returns the Init cases for the generated float64 variant.
-func float64InitCases() []initCase[float64] {
+// initCasesFloat64 returns the Init cases for the generated float64 variant.
+func initCasesFloat64() []initCase[float64] {
 	inf := func() leaf[float64] { return leaf[float64]{v: math.Inf(1), alive: false} }
 	rn := func(v float64) leaf[float64] { return leaf[float64]{v: v, alive: true} }
 
@@ -165,8 +165,8 @@ func float64InitCases() []initCase[float64] {
 	}
 }
 
-// float64PopCases returns the merge-cycle cases for the generated float64 variant.
-func float64PopCases() []popCase[float64] {
+// popCasesFloat64 returns the merge-cycle cases for the generated float64 variant.
+func popCasesFloat64() []popCase[float64] {
 	return []popCase[float64]{
 		{name: "k=1 single element", streams: [][]float64{{42.5}}, want: []popStep[float64]{
 			{42.5, 0, true}, {0, 0, false},
@@ -241,8 +241,8 @@ func float64PopCases() []popCase[float64] {
 	}
 }
 
-// float64KillCases returns the Kill cases for the generated float64 variant.
-func float64KillCases() []killCase[float64] {
+// killCasesFloat64 returns the Kill cases for the generated float64 variant.
+func killCasesFloat64() []killCase[float64] {
 	return []killCase[float64]{
 		{name: "k=3 winner leaf 0", in: []float64{1, 2, 3}, wantDead: 0, wantNext: 1},
 		{name: "k=3 negative and fractional", in: []float64{3.5, 1.25, 2.75}, wantDead: 1, wantNext: 2},
@@ -250,8 +250,8 @@ func float64KillCases() []killCase[float64] {
 	}
 }
 
-// float64UpdCases returns the Upd cases for the generated float64 variant.
-func float64UpdCases() []updCase[float64] {
+// updCasesFloat64 returns the Upd cases for the generated float64 variant.
+func updCasesFloat64() []updCase[float64] {
 	return []updCase[float64]{
 		{name: "raise winner above next", in: []float64{1, 2, 3}, wantUpd: 0, next: 100, wantNext: 1},
 		{name: "lower winner stays winner", in: []float64{1, 2, 3}, wantUpd: 0, next: -0.25, wantNext: 0},
@@ -259,26 +259,26 @@ func float64UpdCases() []updCase[float64] {
 	}
 }
 
-func TestFloat64Kill(t *testing.T) {
-	runKillTests(t, float64Variant(), float64KillCases())
+func TestKillFloat64(t *testing.T) {
+	runKillTests(t, variantFloat64(), killCasesFloat64())
 }
 
-func TestFloat64Upd(t *testing.T) {
-	runUpdTests(t, float64Variant(), float64UpdCases())
+func TestUpdFloat64(t *testing.T) {
+	runUpdTests(t, variantFloat64(), updCasesFloat64())
 }
 
-func TestFloat64Pop(t *testing.T) {
-	runPopTests(t, float64Variant(), float64PopCases())
+func TestPopFloat64(t *testing.T) {
+	runPopTests(t, variantFloat64(), popCasesFloat64())
 }
 
-func TestFloat64Init(t *testing.T) {
-	runInitTests(t, float64Variant(), float64InitCases())
+func TestInitFloat64(t *testing.T) {
+	runInitTests(t, variantFloat64(), initCasesFloat64())
 }
 
 func FuzzCycleFloat64(f *testing.F) {
 	f.Add([]byte{0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07})
 
-	s := float64Variant()
+	s := variantFloat64()
 	// Explore arbitrary float64 bit patterns, including ±Inf, ±0, and
 	// fractions. NaN is rejected explicitly by float64Variant.InvalidKey
 	// before it can reach the tree (NaN is unsupported and may cause UB).

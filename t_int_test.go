@@ -5,8 +5,8 @@ import (
 	"testing"
 )
 
-// intInitCases returns the Init cases for the generated int variant.
-func intInitCases() []initCase[int] {
+// initCasesInt returns the Init cases for the generated int variant.
+func initCasesInt() []initCase[int] {
 	inf := func() leaf[int] { return leaf[int]{v: math.MaxInt, alive: false} }
 	rn := func(v int) leaf[int] { return leaf[int]{v: v, alive: true} }
 
@@ -139,8 +139,8 @@ func intInitCases() []initCase[int] {
 	}
 }
 
-// intPopCases returns the merge-cycle cases for the generated int variant.
-func intPopCases() []popCase[int] {
+// popCasesInt returns the merge-cycle cases for the generated int variant.
+func popCasesInt() []popCase[int] {
 	return []popCase[int]{
 		{name: "k=1 single element", streams: [][]int{{42}}, want: []popStep[int]{
 			{42, 0, true}, {0, 0, false},
@@ -190,40 +190,40 @@ func intPopCases() []popCase[int] {
 	}
 }
 
-// intKillCases returns the Kill cases for the generated int variant.
-func intKillCases() []killCase[int] {
+// killCasesInt returns the Kill cases for the generated int variant.
+func killCasesInt() []killCase[int] {
 	return []killCase[int]{
 		{name: "k=3 winner leaf 0", in: []int{1, 2, 3}, wantDead: 0, wantNext: 1},
 	}
 }
 
-// intUpdCases returns the Upd cases for the generated int variant.
-func intUpdCases() []updCase[int] {
+// updCasesInt returns the Upd cases for the generated int variant.
+func updCasesInt() []updCase[int] {
 	return []updCase[int]{
 		{name: "raise winner above next", in: []int{1, 2, 3}, wantUpd: 0, next: 100, wantNext: 1},
 	}
 }
 
-func TestIntKill(t *testing.T) {
-	runKillTests(t, intVariant(), intKillCases())
+func TestKillInt(t *testing.T) {
+	runKillTests(t, variantInt(), killCasesInt())
 }
 
-func TestIntUpd(t *testing.T) {
-	runUpdTests(t, intVariant(), intUpdCases())
+func TestUpdInt(t *testing.T) {
+	runUpdTests(t, variantInt(), updCasesInt())
 }
 
-func TestIntPop(t *testing.T) {
-	runPopTests(t, intVariant(), intPopCases())
+func TestPopInt(t *testing.T) {
+	runPopTests(t, variantInt(), popCasesInt())
 }
 
-func TestIntInit(t *testing.T) {
-	runInitTests(t, intVariant(), intInitCases())
+func TestInitInt(t *testing.T) {
+	runInitTests(t, variantInt(), initCasesInt())
 }
 
 func FuzzCycleInt(f *testing.F) {
 	f.Add([]byte{0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07})
 
-	s := intVariant()
+	s := variantInt()
 	gen := func(v int) int { return v }
 	f.Fuzz(func(t *testing.T, raw []byte) {
 		fuzzCycle(t, s, gen, raw)

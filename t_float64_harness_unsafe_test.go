@@ -7,5 +7,5 @@ package losertree
 // cache aliases the slices. The safe build has no such fields and therefore
 // does not implement pointerTree; checkPointerInvariants becomes a no-op there.
 
-func (t float64Tree) nodesPointer() *Index          { return t.nodesPtr }
-func (t float64Tree) leavesPointer() *leaf[float64] { return t.leavesPtr }
+func (t treeFloat64) nodesPointer() *Index          { return t.nodesPtr }
+func (t treeFloat64) leavesPointer() *leaf[float64] { return t.leavesPtr }

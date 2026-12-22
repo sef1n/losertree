@@ -2,15 +2,15 @@ package losertree
 
 import "math"
 
-// intTree adapts *LoserTreeInt to treeInternals[int].
-type intTree struct{ *LoserTreeInt }
+// treeInt adapts *LoserTreeInt to treeInternals[int].
+type treeInt struct{ *LoserTreeInt }
 
-func (t intTree) leaves() []leaf[int] { return t.leavesSlice }
-func (t intTree) nodes() []Index      { return t.nodesSlice }
-func (t intTree) winnerIndex() Index  { return t.winner }
+func (t treeInt) leaves() []leaf[int] { return t.leavesSlice }
+func (t treeInt) nodes() []Index      { return t.nodesSlice }
+func (t treeInt) winnerIndex() Index  { return t.winner }
 
-// intVariant is the int instantiation of the shared test harness.
-func intVariant() treeVariant[int] {
+// variantInt is the int instantiation of the shared test harness.
+func variantInt() treeVariant[int] {
 	return treeVariant[int]{
 		Name: "Int",
 		Dead: math.MaxInt,
@@ -19,7 +19,7 @@ func intVariant() treeVariant[int] {
 			if tree == nil {
 				return nil, ind, ok
 			}
-			return intTree{tree}, ind, ok
+			return treeInt{tree}, ind, ok
 		},
 	}
 }
