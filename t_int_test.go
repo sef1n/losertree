@@ -220,7 +220,7 @@ func TestIntInit(t *testing.T) {
 	runInitTests(t, intVariant(), intInitCases())
 }
 
-func FuzzCycle(f *testing.F) {
+func FuzzCycleInt(f *testing.F) {
 	f.Add([]byte{0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07})
 
 	s := intVariant()

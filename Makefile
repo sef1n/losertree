@@ -21,7 +21,7 @@ BHeap ?= 1
 
 # Fuzz params
 FTime ?= 1m
-FFunc ?= FuzzCycle
+FFunc ?= FuzzCycleInt
 
 check: fmt-check vet test test-race test-ptr
 
