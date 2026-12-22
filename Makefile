@@ -1,4 +1,4 @@
-.PHONY: check check-ci fmt fmt-check vet tidy clean test test-race test-ptr test-cover bench benchstat test-fuzz test-fuzz-cycle fuzz-all generate
+.PHONY: check check-ci fmt fmt-check vet tidy clean test test-race test-ptr test-cover bench benchstat test-fuzz test-fuzz-cycle test-fuzz-all generate
 
 SHELL := /bin/bash
 .SHELLFLAGS := -euo pipefail -c
@@ -62,6 +62,9 @@ test-cover:
 
 test-fuzz:
 	$(GO) test $(TAGSp) -run='^$$' -fuzz='^$(FFunc)$$' -fuzztime=$(FTime) .
+
+test-fuzz-all:
+	FUZZ_TESTS="$(FTargets)" FUZZ_TIME="$(FTime)" GO="$(GO)" TAGS="$(TAGS)" bash scripts/fuzz.sh
 
 bench:
 	@if [ -n "$(BUnsafe)" ]; then \
