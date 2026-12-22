@@ -1,4 +1,4 @@
-.PHONY: check check-ci fmt fmt-check vet tidy clean test test-race test-ptr test-cover bench benchstat test-fuzz-cycle generate
+.PHONY: check check-ci fmt fmt-check vet tidy clean test test-race test-ptr test-cover bench benchstat test-fuzz test-fuzz-cycle fuzz-all generate
 
 SHELL := /bin/bash
 .SHELLFLAGS := -euo pipefail -c
@@ -21,6 +21,7 @@ BHeap ?= 1
 
 # Fuzz params
 FTime ?= 1m
+FFunc ?= FuzzCycle
 
 check: fmt-check vet test test-race test-ptr
 
@@ -59,8 +60,8 @@ test-cover:
 	$(GO) test $(TAGSp) -coverprofile=c.out ./...
 	$(GO) tool cover -func=c.out
 
-test-fuzz-cycle:
-	$(GO) test $(TAGSp) -fuzz=FuzzCycle -fuzztime=$(FTime) .
+test-fuzz:
+	$(GO) test $(TAGSp) -run='^$$' -fuzz='^$(FFunc)$$' -fuzztime=$(FTime) .
 
 bench:
 	@if [ -n "$(BUnsafe)" ]; then \
