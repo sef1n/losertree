@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+cd "$(dirname "$0")/.."
+
 go_bin="${GO-go}"
 bench_name="${BName:-MergePop}"
 bench_time="${BTime:-1s}"

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+cd "$(dirname "$0")/.."
+
 : "${FUZZ_TESTS:?FUZZ_TESTS is required (space-separated fuzz test names)}"
 
 go_bin="${GO:-go}"
