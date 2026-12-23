@@ -1,6 +1,11 @@
 // IDE-only declarations for the genny templates in this directory.
 package GPACKAGE
 
+// GTYPE is a stand-in for the key type while editing templates in the IDE.
+// genny replaces GTYPE with the concrete type during generation, so this
+// alias is only for editor tooling and is not part of the generated code.
+type GTYPE = int
+
 // Index is an alias for int (common_types.go).
 type Index = int
 
