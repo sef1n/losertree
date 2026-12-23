@@ -67,21 +67,9 @@ test-fuzz-all:
 	FUZZ_TESTS="$(FTargets)" FUZZ_TIME="$(FTime)" GO="$(GO)" TAGS="$(TAGS)" bash scripts/fuzz.sh
 
 bench:
-	@if [ -n "$(BUnsafe)" ]; then \
-		$(GO) test -bench='$(BName)' -benchtime=$(BTime) -count=$(BCount) -run='^$$' -benchmem ./benchmarks/losertree/ | sed -u '/^pkg:/d' | tee losertreeUnsafe.bench; \
-	fi
-
-	@if [ -n "$(BSafe)" ]; then \
-		$(GO) test -bench='$(BName)' -benchtime=$(BTime) -count=$(BCount) -run='^$$' -benchmem -tags safe ./benchmarks/losertree/ | sed -u '/^pkg:/d' | tee losertreeSafe.bench; \
-	fi
-
-	@if [ -n "$(BGoloser)" ]; then \
-		$(GO) test -bench='$(BName)' -benchtime=$(BTime) -count=$(BCount) -run='^$$' -benchmem ./benchmarks/goloser/ | sed -u '/^pkg:/d' | tee goloser.bench; \
-	fi
-
-	@if [ -n "$(BHeap)" ]; then \
-		$(GO) test -bench='$(BName)' -benchtime=$(BTime) -count=$(BCount) -run='^$$' -benchmem ./benchmarks/heap/ | sed -u '/^pkg:/d' | tee heap.bench; \
-	fi
+	GO="$(GO)" BName="$(BName)" BTime="$(BTime)" BCount="$(BCount)" \
+	BUnsafe="$(BUnsafe)" BSafe="$(BSafe)" BGoloser="$(BGoloser)" BHeap="$(BHeap)" \
+	bash scripts/bench.sh
 
 benchstat:
 	$(BENCHSTAT) losertreeUnsafe.bench losertreeSafe.bench goloser.bench heap.bench
