@@ -43,6 +43,7 @@ func indNode(s *Index, i int) *Index { panic("stub") }
 
 // generic_core.tmpl
 func InitGTYPE(values []GTYPE) (t *LoserTreeGTYPE, ind Index, ok bool) { panic("stub") }
+
 func initTreeGTYPE(values []GTYPE, dead GTYPE) (t *LoserTreeGTYPE, ind Index, ok bool) {
 	panic("stub")
 }
