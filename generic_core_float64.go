@@ -20,6 +20,15 @@ import (
 // the smallest power of two not less than len(values).
 // The nodes slice is twice as long as the leaves slice.
 func InitFloat64(values []float64) (t *LoserTreeFloat64, ind Index, ok bool) {
+	return initTreeFloat64(values, deadValFloat64())
+}
+
+// initTreeFloat64 builds a tree from values and pads missing leaves with dead.
+//
+// InitFloat64 passes the variant's dead sentinel. Keeping the sentinel as a
+// parameter lets additional Init variants (for example, with a caller-supplied
+// maximum value) reuse the same construction logic.
+func initTreeFloat64(values []float64, dead float64) (t *LoserTreeFloat64, ind Index, ok bool) {
 	// ok for identity with the Pop
 	if len(values) == 0 {
 		return // nil, 0, false
@@ -30,7 +39,7 @@ func InitFloat64(values []float64) (t *LoserTreeFloat64, ind Index, ok bool) {
 	// len of lt.leaves with sentinels
 	ext := nextPowerOfTwo(len(values))
 
-	t.leavesSlice = initLeavesFloat64(values, ext)
+	t.leavesSlice = initLeavesFloat64(values, ext, dead)
 	t.nodesSlice = initNodes(ext)
 	winnersSlice := initWinners(t.nodesSlice, ext)
 
@@ -58,8 +67,8 @@ func InitFloat64(values []float64) (t *LoserTreeFloat64, ind Index, ok bool) {
 }
 
 // initLeavesFloat64 initializes the leaves slice of tree
-// with the given values.
-func initLeavesFloat64(values []float64, ext int) []leafFloat64 {
+// with the given values. Missing leaves are padded with dead.
+func initLeavesFloat64(values []float64, ext int, dead float64) []leafFloat64 {
 	leaves := make([]leafFloat64, ext)
 
 	// values to []leaf
@@ -70,7 +79,7 @@ func initLeavesFloat64(values []float64, ext int) []leafFloat64 {
 
 	// fill with sentinels
 	for i := len(values); i < ext; i++ {
-		leaves[i].v = deadValFloat64()
+		leaves[i].v = dead
 	}
 
 	return leaves
@@ -116,4 +125,40 @@ func (t *LoserTreeFloat64) String() string {
 
 	fmt.Fprintf(&sb, "}\nwinner: %v}", t.winner)
 	return sb.String()
+}
+
+// initBattleFloat64 compares only the v field of each leaf and returns the
+// winner and loser indices.
+//
+// Used during InitFloat64; faster because it skips the alive check.
+//
+// It is safe to call only during InitFloat64, before the first Kill or Upd call.
+// Init lays out live leaves first and pads with sentinels, so a sentinel can
+// never be in the left subtree of an alive leaf. Skipping the alive check is
+// therefore harmless during construction.
+func initBattleFloat64(i, j leafFloat64, ii, ji Index) (winner, loser Index) {
+	if j.v < i.v {
+		return ji, ii
+	}
+	return ii, ji
+}
+
+// popBattleFloat64 compares v of both leaves and checks alive of the first operand only.
+// It returns the winner and loser indices.
+//
+// Used by Pop; checking alive of the first operand keeps killed leaves from
+// winning against alive leaves.
+//
+// WARN: A dead operand j can still win on j.v < i.v because its alive flag is
+// not checked. This is safe only while the dead sentinel is greater than or
+// equal to every live key. If a dead leaf carries a smaller value (for example,
+// after Upd on an exhausted tree), Pop can return it.
+//
+// If both operands are sentinels, the winner is arbitrary.
+func popBattleFloat64(i, j leafFloat64, ii, ji Index) (winner, loser Index) {
+	if j.v < i.v || !i.alive {
+		return ji, ii
+	}
+
+	return ii, ji
 }

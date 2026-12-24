@@ -16,6 +16,15 @@ import (
 // the smallest power of two not less than len(values).
 // The nodes slice is twice as long as the leaves slice.
 func InitGTYPE(values []GTYPE) (t *LoserTreeGTYPE, ind Index, ok bool) {
+	return initTreeGTYPE(values, deadValGTYPE())
+}
+
+// initTreeGTYPE builds a tree from values and pads missing leaves with dead.
+//
+// InitGTYPE passes the variant's dead sentinel. Keeping the sentinel as a
+// parameter lets additional Init variants (for example, with a caller-supplied
+// maximum value) reuse the same construction logic.
+func initTreeGTYPE(values []GTYPE, dead GTYPE) (t *LoserTreeGTYPE, ind Index, ok bool) {
 	// ok for identity with the Pop
 	if len(values) == 0 {
 		return // nil, 0, false
@@ -26,7 +35,7 @@ func InitGTYPE(values []GTYPE) (t *LoserTreeGTYPE, ind Index, ok bool) {
 	// len of lt.leaves with sentinels
 	ext := nextPowerOfTwo(len(values))
 
-	t.leavesSlice = initLeavesGTYPE(values, ext)
+	t.leavesSlice = initLeavesGTYPE(values, ext, dead)
 	t.nodesSlice = initNodes(ext)
 	winnersSlice := initWinners(t.nodesSlice, ext)
 
@@ -54,8 +63,8 @@ func InitGTYPE(values []GTYPE) (t *LoserTreeGTYPE, ind Index, ok bool) {
 }
 
 // initLeavesGTYPE initializes the leaves slice of tree
-// with the given values.
-func initLeavesGTYPE(values []GTYPE, ext int) []leafGTYPE {
+// with the given values. Missing leaves are padded with dead.
+func initLeavesGTYPE(values []GTYPE, ext int, dead GTYPE) []leafGTYPE {
 	leaves := make([]leafGTYPE, ext)
 
 	// values to []leaf
@@ -66,7 +75,7 @@ func initLeavesGTYPE(values []GTYPE, ext int) []leafGTYPE {
 
 	// fill with sentinels
 	for i := len(values); i < ext; i++ {
-		leaves[i].v = deadValGTYPE()
+		leaves[i].v = dead
 	}
 
 	return leaves
@@ -112,4 +121,40 @@ func (t *LoserTreeGTYPE) String() string {
 
 	fmt.Fprintf(&sb, "}\nwinner: %v}", t.winner)
 	return sb.String()
+}
+
+// initBattleGTYPE compares only the v field of each leaf and returns the
+// winner and loser indices.
+//
+// Used during InitGTYPE; faster because it skips the alive check.
+//
+// It is safe to call only during InitGTYPE, before the first Kill or Upd call.
+// Init lays out live leaves first and pads with sentinels, so a sentinel can
+// never be in the left subtree of an alive leaf. Skipping the alive check is
+// therefore harmless during construction.
+func initBattleGTYPE(i, j leafGTYPE, ii, ji Index) (winner, loser Index) {
+	if j.v < i.v {
+		return ji, ii
+	}
+	return ii, ji
+}
+
+// popBattleGTYPE compares v of both leaves and checks alive of the first operand only.
+// It returns the winner and loser indices.
+//
+// Used by Pop; checking alive of the first operand keeps killed leaves from
+// winning against alive leaves.
+//
+// WARN: A dead operand j can still win on j.v < i.v because its alive flag is
+// not checked. This is safe only while the dead sentinel is greater than or
+// equal to every live key. If a dead leaf carries a smaller value (for example,
+// after Upd on an exhausted tree), Pop can return it.
+//
+// If both operands are sentinels, the winner is arbitrary.
+func popBattleGTYPE(i, j leafGTYPE, ii, ji Index) (winner, loser Index) {
+	if j.v < i.v || !i.alive {
+		return ji, ii
+	}
+
+	return ii, ji
 }

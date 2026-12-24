@@ -15,39 +15,3 @@ import "math"
 func deadValInt() int {
 	return math.MaxInt
 }
-
-// initBattleInt compares only the v field of each leaf and returns the
-// winner and loser indices.
-//
-// Used during InitInt; faster because it skips the alive check.
-//
-// It is safe to call only during InitInt, before the first Kill or Upd call.
-// Init lays out live leaves first and pads with sentinels, so a sentinel can
-// never be in the left subtree of an alive leaf. Skipping the alive check is
-// therefore harmless during construction.
-func initBattleInt(i, j leafInt, ii, ji Index) (winner, loser Index) {
-	if j.v < i.v {
-		return ji, ii
-	}
-	return ii, ji
-}
-
-// popBattleInt compares v of both leaves and checks alive of the first operand only.
-// It returns the winner and loser indices.
-//
-// Used by Pop; checking alive of the first operand keeps killed leaves from
-// winning against alive leaves.
-//
-// WARN: A dead operand j can still win on j.v < i.v because its alive flag is
-// not checked. This is safe only while the dead sentinel is greater than or
-// equal to every live key. If a dead leaf carries a smaller value (for example,
-// after Upd on an exhausted tree), Pop can return it.
-//
-// If both operands are sentinels, the winner is arbitrary.
-func popBattleInt(i, j leafInt, ii, ji Index) (winner, loser Index) {
-	if j.v < i.v || !i.alive {
-		return ji, ii
-	}
-
-	return ii, ji
-}
