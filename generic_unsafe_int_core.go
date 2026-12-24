@@ -2,6 +2,8 @@
 // Any changes will be lost if this file is regenerated.
 // see https://github.com/cheekybits/genny
 
+//go:build !safe
+
 package losertree
 
 import (
@@ -9,43 +11,43 @@ import (
 	"strings"
 )
 
-// InitFloat64 creates a LoserTree from the given values.
+// InitInt creates a LoserTree from the given values.
 // A live key equal to the variant's dead sentinel still beats a dead leaf.
 //
 // If values is nil or empty, it returns (nil, 0, false).
-// Otherwise it returns the [*LoserTreeFloat64], the index of the winning leaf, and ok.
-// Both the [*LoserTreeFloat64] and the index are meaningful only when ok is true.
+// Otherwise it returns the [*LoserTreeInt], the index of the winning leaf, and ok.
+// Both the [*LoserTreeInt] and the index are meaningful only when ok is true.
 //
-// InitFloat64 copies the input values and pads the leaves slice with dead entries to
+// InitInt copies the input values and pads the leaves slice with dead entries to
 // the smallest power of two not less than len(values).
 // The nodes slice is twice as long as the leaves slice.
-func InitFloat64(values []float64) (t *LoserTreeFloat64, ind Index, ok bool) {
-	return initTreeFloat64(values, deadValFloat64())
+func InitInt(values []int) (t *LoserTreeInt, ind Index, ok bool) {
+	return initTreeInt(values, deadValInt())
 }
 
-// initTreeFloat64 builds a tree from values and pads missing leaves with dead.
+// initTreeInt builds a tree from values and pads missing leaves with dead.
 //
-// InitFloat64 passes the variant's dead sentinel. Keeping the sentinel as a
+// InitInt passes the variant's dead sentinel. Keeping the sentinel as a
 // parameter lets additional Init variants (for example, with a caller-supplied
 // maximum value) reuse the same construction logic.
-func initTreeFloat64(values []float64, dead float64) (t *LoserTreeFloat64, ind Index, ok bool) {
+func initTreeInt(values []int, dead int) (t *LoserTreeInt, ind Index, ok bool) {
 	// ok for identity with the Pop
 	if len(values) == 0 {
 		return // nil, 0, false
 	}
 
-	t = &LoserTreeFloat64{}
+	t = &LoserTreeInt{}
 
 	// len of lt.leaves with sentinels
 	ext := nextPowerOfTwo(len(values))
 
-	t.leavesSlice = initLeavesFloat64(values, ext, dead)
+	t.leavesSlice = initLeavesInt(values, ext, dead)
 	t.nodesSlice = initNodes(ext)
 	winnersSlice := initWinners(t.nodesSlice, ext)
 
 	// leaves, nodes, winners are pointers in unsafe, and slices in safe versions.
 	// (service_headers.go keeps unsafe headers)
-	leaves := sliceLeavesFloat64(t.leavesSlice)
+	leaves := sliceLeavesInt(t.leavesSlice)
 	nodes := sliceNodes(t.nodesSlice)
 	winners := sliceNodes(winnersSlice)
 
@@ -56,7 +58,7 @@ func initTreeFloat64(values []float64, dead float64) (t *LoserTreeFloat64, ind I
 
 	for p := ext - 1; p >= 1; p-- {
 		i, j := *indNode(winners, p*2), *indNode(winners, p*2+1)
-		winner, loser := initBattleFloat64(*indLeafFloat64(leaves, i), *indLeafFloat64(leaves, j), i, j)
+		winner, loser := initBattleInt(*indLeafInt(leaves, i), *indLeafInt(leaves, j), i, j)
 
 		*indNode(winners, p) = winner
 		*indNode(nodes, p) = loser
@@ -66,10 +68,10 @@ func initTreeFloat64(values []float64, dead float64) (t *LoserTreeFloat64, ind I
 	return t, t.winner, true
 }
 
-// initLeavesFloat64 initializes the leaves slice of tree
+// initLeavesInt initializes the leaves slice of tree
 // with the given values. Missing leaves are padded with dead.
-func initLeavesFloat64(values []float64, ext int, dead float64) []leafFloat64 {
-	leaves := make([]leafFloat64, ext)
+func initLeavesInt(values []int, ext int, dead int) []leafInt {
+	leaves := make([]leafInt, ext)
 
 	// values to []leaf
 	for i, val := range values {
@@ -87,9 +89,9 @@ func initLeavesFloat64(values []float64, ext int, dead float64) []leafFloat64 {
 
 // String formats the tree for debugging.
 // Levels are printed from the root (L#0) down; nodes[0] is not used.
-func (t *LoserTreeFloat64) String() string {
+func (t *LoserTreeInt) String() string {
 	if t == nil {
-		return "{<nil LoserTreeFloat64>}"
+		return "{<nil LoserTreeInt>}"
 	}
 
 	var sb strings.Builder
@@ -127,23 +129,23 @@ func (t *LoserTreeFloat64) String() string {
 	return sb.String()
 }
 
-// initBattleFloat64 compares only the v field of each leaf and returns the
+// initBattleInt compares only the v field of each leaf and returns the
 // winner and loser indices.
 //
-// Used during InitFloat64; faster because it skips the alive check.
+// Used during InitInt; faster because it skips the alive check.
 //
-// It is safe to call only during InitFloat64, before the first Kill or Upd call.
+// It is safe to call only during InitInt, before the first Kill or Upd call.
 // Init lays out live leaves first and pads with sentinels, so a sentinel can
 // never be in the left subtree of an alive leaf. Skipping the alive check is
 // therefore harmless during construction.
-func initBattleFloat64(i, j leafFloat64, ii, ji Index) (winner, loser Index) {
+func initBattleInt(i, j leafInt, ii, ji Index) (winner, loser Index) {
 	if j.v < i.v {
 		return ji, ii
 	}
 	return ii, ji
 }
 
-// popBattleFloat64 compares v of both leaves and checks alive of the first operand only.
+// popBattleInt compares v of both leaves and checks alive of the first operand only.
 // It returns the winner and loser indices.
 //
 // Used by Pop; checking alive of the first operand keeps killed leaves from
@@ -155,10 +157,61 @@ func initBattleFloat64(i, j leafFloat64, ii, ji Index) (winner, loser Index) {
 // after Upd on an exhausted tree), Pop can return it.
 //
 // If both operands are sentinels, the winner is arbitrary.
-func popBattleFloat64(i, j leafFloat64, ii, ji Index) (winner, loser Index) {
+func popBattleInt(i, j leafInt, ii, ji Index) (winner, loser Index) {
 	if j.v < i.v || !i.alive {
 		return ji, ii
 	}
 
 	return ii, ji
+}
+
+// Upd sets the value of the current winning leaf to next.
+// It does not modify alive.
+// It does not update the entire tree; call Pop afterwards to recompute the winner.
+//
+// Do not call Upd on an exhausted tree (when Pop returned ok == false).
+// Upd panics if t is nil.
+func (t *LoserTreeInt) Upd(next int) {
+	indLeafInt(t.leavesPtr, t.winner).v = next
+}
+
+// Kill replaces the current winning leaf with a sentinel value.
+// A killed leaf always loses to any alive leaf.
+// After killing, the leaf's value is set to the variant's dead sentinel
+// (deadValInt) and the leaf is marked as dead.
+// A killed leaf cannot be revived.
+//
+// Kill panics if t is nil.
+func (t *LoserTreeInt) Kill() {
+	*indLeafInt(t.leavesPtr, t.winner) = leafInt{v: deadValInt()}
+}
+
+// Pop updates the tree's winner and the path from the winning leaf to the root.
+//
+// Before calling Pop, the caller must supply the next value via t.Upd(next) or t.Kill().
+//
+// If no alive leaf remains, ok is false;
+// otherwise ok is true and ind is the index of the winning leaf.
+// ind is meaningless when ok is false.
+// The caller must check the ok flag before using ind.
+//
+// Calling Pop twice without Upd/Kill recomputes the same path and returns the same ind.
+//
+// Pop panics if t is nil.
+func (t *LoserTreeInt) Pop() (ind Index, ok bool) {
+	leaves := t.leavesPtr
+	nodes := t.nodesPtr
+	winner := t.winner
+
+	for i := (winner + len(t.leavesSlice)) >> 1; i > 0; i >>= 1 {
+		opp := indNode(nodes, i)
+		oppI := *opp
+
+		winner, *opp = popBattleInt(
+			*indLeafInt(leaves, winner), *indLeafInt(leaves, oppI),
+			winner, oppI)
+	}
+
+	t.winner = winner
+	return winner, indLeafInt(leaves, winner).alive
 }
