@@ -41,9 +41,9 @@ func initTreeFloat64(values []float64, dead float64) (t *LoserTreeFloat64, ind I
 	// len of lt.leaves with sentinels
 	ext := nextPowerOfTwo(len(values))
 
-	t.leavesSlice = initLeavesFloat64(values, ext, dead)
-	t.nodesSlice = initNodes(ext)
-	winnersSlice := initWinners(t.nodesSlice, ext)
+	t.initLeavesFloat64(values, ext, dead)
+	t.initNodes(ext)
+	winnersSlice := t.getWinners(ext)
 
 	// leaves, nodes, winners are pointers in unsafe, and slices in safe versions.
 	// (service_headers.go keeps unsafe headers)
@@ -70,8 +70,9 @@ func initTreeFloat64(values []float64, dead float64) (t *LoserTreeFloat64, ind I
 
 // initLeavesFloat64 initializes the leaves slice of tree
 // with the given values. Missing leaves are padded with dead.
-func initLeavesFloat64(values []float64, ext int, dead float64) []leafFloat64 {
-	leaves := make([]leafFloat64, ext)
+func (t *LoserTreeFloat64) initLeavesFloat64(values []float64, ext int, dead float64) []leafFloat64 {
+	t.leavesSlice = make([]leafFloat64, ext)
+	leaves := t.leavesSlice
 
 	// values to []leaf
 	for i, val := range values {
@@ -85,6 +86,26 @@ func initLeavesFloat64(values []float64, ext int, dead float64) []leafFloat64 {
 	}
 
 	return leaves
+}
+
+// initNodes initializes the nodes slice of tree
+// with indices of participants.
+func (t *LoserTreeFloat64) initNodes(ext int) []Index {
+	t.nodesSlice = make([]Index, ext*2)
+	nodes := t.nodesSlice
+	// fill start level of tree with indexes
+	for i := 0; i < ext; i++ {
+		nodes[ext+i] = i
+	}
+	return nodes
+}
+
+// getWinners creates a temporary nodes slice by copying the nodes[ext:].
+func (t *LoserTreeFloat64) getWinners(ext int) []Index {
+	nodes := t.nodesSlice
+	w := make([]Index, ext*2)
+	copy(w[ext:], nodes[ext:])
+	return w
 }
 
 // String formats the tree for debugging.
