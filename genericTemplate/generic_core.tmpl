@@ -7,37 +7,23 @@ import (
 	"strings"
 )
 
-// InitGTYPE creates a LoserTree from the given values.
-// A live key equal to the variant's dead sentinel still beats a dead leaf.
-//
-// If values is nil or empty, it returns (nil, 0, false).
-// Otherwise it returns the [*LoserTreeGTYPE], the index of the winning leaf, and ok.
-// Both the [*LoserTreeGTYPE] and the index are meaningful only when ok is true.
-//
-// InitGTYPE copies the input values and pads the leaves slice with dead entries to
-// the smallest power of two not less than len(values).
-// The nodes slice is twice as long as the leaves slice.
-func InitGTYPE(values []GTYPE) (t *LoserTreeGTYPE, ind Index, ok bool) {
-	return initTreeGTYPE(values, deadValGTYPE())
-}
-
-// initTreeGTYPE builds a tree from values and pads missing leaves with dead.
+// initTreeGMVTYPE builds a tree from values and pads missing leaves with dead.
 //
 // InitGTYPE passes the variant's dead sentinel. Keeping the sentinel as a
 // parameter lets additional Init variants (for example, with a caller-supplied
 // maximum value) reuse the same construction logic.
-func initTreeGTYPE(values []GTYPE, dead GTYPE) (t *LoserTreeGTYPE, ind Index, ok bool) {
+func initTreeGMVTYPE(values []GTYPE, dead GTYPE) (t *LoserTreeGMVTYPE, ind Index, ok bool) {
 	// ok for identity with the Pop
 	if len(values) == 0 {
 		return // nil, 0, false
 	}
 
-	t = &LoserTreeGTYPE{}
+	t = &LoserTreeGMVTYPE{}
 
 	// len of lt.leaves with sentinels
 	ext := nextPowerOfTwo(len(values))
 
-	t.initLeavesGTYPE(values, ext, dead)
+	t.initLeavesGMVTYPE(values, ext, dead)
 	t.initNodes(ext)
 	winnersSlice := t.getWinners(ext)
 
@@ -64,29 +50,9 @@ func initTreeGTYPE(values []GTYPE, dead GTYPE) (t *LoserTreeGTYPE, ind Index, ok
 	return t, t.winner, true
 }
 
-// initLeavesGTYPE initializes the leaves slice of tree
-// with the given values. Missing leaves are padded with dead.
-func (t *LoserTreeGTYPE) initLeavesGTYPE(values []GTYPE, ext int, dead GTYPE) []leafGTYPE {
-	t.leavesSlice = make([]leafGTYPE, ext)
-	leaves := t.leavesSlice
-
-	// values to []leaf
-	for i, val := range values {
-		leaves[i].v = val
-		leaves[i].alive = true
-	}
-
-	// fill with sentinels
-	for i := len(values); i < ext; i++ {
-		leaves[i].v = dead
-	}
-
-	return leaves
-}
-
 // initNodes initializes the nodes slice of tree
 // with indices of participants.
-func (t *LoserTreeGTYPE) initNodes(ext int) []Index {
+func (t *LoserTreeGMVTYPE) initNodes(ext int) []Index {
 	t.nodesSlice = make([]Index, ext*2)
   nodes := t.nodesSlice
 	// fill start level of tree with indexes
@@ -97,7 +63,7 @@ func (t *LoserTreeGTYPE) initNodes(ext int) []Index {
 }
 
 // getWinners creates a temporary nodes slice by copying the nodes[ext:].
-func (t *LoserTreeGTYPE) getWinners(ext int) []Index {
+func (t *LoserTreeGMVTYPE) getWinners(ext int) []Index {
 	nodes := t.nodesSlice
 	w := make([]Index, ext*2)
 	copy(w[ext:], nodes[ext:])
@@ -106,9 +72,9 @@ func (t *LoserTreeGTYPE) getWinners(ext int) []Index {
 
 // String formats the tree for debugging.
 // Levels are printed from the root (L#0) down; nodes[0] is not used.
-func (t *LoserTreeGTYPE) String() string {
+func (t *LoserTreeGMVTYPE) String() string {
 	if t == nil {
-		return "{<nil LoserTreeGTYPE>}"
+		return "{<nil LoserTreeGMVTYPE>}"
 	}
 
 	var sb strings.Builder
@@ -146,49 +112,13 @@ func (t *LoserTreeGTYPE) String() string {
 	return sb.String()
 }
 
-// initBattleGTYPE compares only the v field of each leaf and returns the
-// winner and loser indices.
-//
-// Used during InitGTYPE; faster because it skips the alive check.
-//
-// It is safe to call only during InitGTYPE, before the first Kill or Upd call.
-// Init lays out live leaves first and pads with sentinels, so a sentinel can
-// never be in the left subtree of an alive leaf. Skipping the alive check is
-// therefore harmless during construction.
-func initBattleGTYPE(i, j leafGTYPE, ii, ji Index) (winner, loser Index) {
-	if j.v < i.v {
-		return ji, ii
-	}
-	return ii, ji
-}
-
-// popBattleGTYPE compares v of both leaves and checks alive of the first operand only.
-// It returns the winner and loser indices.
-//
-// Used by Pop; checking alive of the first operand keeps killed leaves from
-// winning against alive leaves.
-//
-// WARN: A dead operand j can still win on j.v < i.v because its alive flag is
-// not checked. This is safe only while the dead sentinel is greater than or
-// equal to every live key. If a dead leaf carries a smaller value (for example,
-// after Upd on an exhausted tree), Pop can return it.
-//
-// If both operands are sentinels, the winner is arbitrary.
-func popBattleGTYPE(i, j leafGTYPE, ii, ji Index) (winner, loser Index) {
-	if j.v < i.v || !i.alive {
-		return ji, ii
-	}
-
-	return ii, ji
-}
-
 // Upd sets the value of the current winning leaf to next.
 // It does not modify alive.
 // It does not update the entire tree; call Pop afterwards to recompute the winner.
 //
 // Do not call Upd on an exhausted tree (when Pop returned ok == false).
 // Upd panics if t is nil.
-func (t *LoserTreeGTYPE) Upd(next GTYPE) {
+func (t *LoserTreeGMVTYPE) Upd(next GTYPE) {
 	indLeafGTYPE(t.GLEAVES_CONTAINER, t.winner).v = next
 }
 
@@ -199,7 +129,7 @@ func (t *LoserTreeGTYPE) Upd(next GTYPE) {
 // A killed leaf cannot be revived.
 //
 // Kill panics if t is nil.
-func (t *LoserTreeGTYPE) Kill() {
+func (t *LoserTreeGMVTYPE) Kill() {
 	*indLeafGTYPE(t.GLEAVES_CONTAINER, t.winner) = leafGTYPE{v: deadValGTYPE()}
 }
 
@@ -215,7 +145,7 @@ func (t *LoserTreeGTYPE) Kill() {
 // Calling Pop twice without Upd/Kill recomputes the same path and returns the same ind.
 //
 // Pop panics if t is nil.
-func (t *LoserTreeGTYPE) Pop() (ind Index, ok bool) {
+func (t *LoserTreeGMVTYPE) Pop() (ind Index, ok bool) {
 	leaves := t.GLEAVES_CONTAINER
 	nodes := t.GNODES_CONTAINER
 	winner := t.winner

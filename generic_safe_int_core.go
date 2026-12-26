@@ -11,20 +11,6 @@ import (
 	"strings"
 )
 
-// InitInt creates a LoserTree from the given values.
-// A live key equal to the variant's dead sentinel still beats a dead leaf.
-//
-// If values is nil or empty, it returns (nil, 0, false).
-// Otherwise it returns the [*LoserTreeInt], the index of the winning leaf, and ok.
-// Both the [*LoserTreeInt] and the index are meaningful only when ok is true.
-//
-// InitInt copies the input values and pads the leaves slice with dead entries to
-// the smallest power of two not less than len(values).
-// The nodes slice is twice as long as the leaves slice.
-func InitInt(values []int) (t *LoserTreeInt, ind Index, ok bool) {
-	return initTreeInt(values, deadValInt())
-}
-
 // initTreeInt builds a tree from values and pads missing leaves with dead.
 //
 // InitInt passes the variant's dead sentinel. Keeping the sentinel as a
@@ -66,26 +52,6 @@ func initTreeInt(values []int, dead int) (t *LoserTreeInt, ind Index, ok bool) {
 
 	t.winner = *indNode(winners, 1)
 	return t, t.winner, true
-}
-
-// initLeavesInt initializes the leaves slice of tree
-// with the given values. Missing leaves are padded with dead.
-func (t *LoserTreeInt) initLeavesInt(values []int, ext int, dead int) []leafInt {
-	t.leavesSlice = make([]leafInt, ext)
-	leaves := t.leavesSlice
-
-	// values to []leaf
-	for i, val := range values {
-		leaves[i].v = val
-		leaves[i].alive = true
-	}
-
-	// fill with sentinels
-	for i := len(values); i < ext; i++ {
-		leaves[i].v = dead
-	}
-
-	return leaves
 }
 
 // initNodes initializes the nodes slice of tree
@@ -148,42 +114,6 @@ func (t *LoserTreeInt) String() string {
 
 	fmt.Fprintf(&sb, "}\nwinner: %v}", t.winner)
 	return sb.String()
-}
-
-// initBattleInt compares only the v field of each leaf and returns the
-// winner and loser indices.
-//
-// Used during InitInt; faster because it skips the alive check.
-//
-// It is safe to call only during InitInt, before the first Kill or Upd call.
-// Init lays out live leaves first and pads with sentinels, so a sentinel can
-// never be in the left subtree of an alive leaf. Skipping the alive check is
-// therefore harmless during construction.
-func initBattleInt(i, j leafInt, ii, ji Index) (winner, loser Index) {
-	if j.v < i.v {
-		return ji, ii
-	}
-	return ii, ji
-}
-
-// popBattleInt compares v of both leaves and checks alive of the first operand only.
-// It returns the winner and loser indices.
-//
-// Used by Pop; checking alive of the first operand keeps killed leaves from
-// winning against alive leaves.
-//
-// WARN: A dead operand j can still win on j.v < i.v because its alive flag is
-// not checked. This is safe only while the dead sentinel is greater than or
-// equal to every live key. If a dead leaf carries a smaller value (for example,
-// after Upd on an exhausted tree), Pop can return it.
-//
-// If both operands are sentinels, the winner is arbitrary.
-func popBattleInt(i, j leafInt, ii, ji Index) (winner, loser Index) {
-	if j.v < i.v || !i.alive {
-		return ji, ii
-	}
-
-	return ii, ji
 }
 
 // Upd sets the value of the current winning leaf to next.

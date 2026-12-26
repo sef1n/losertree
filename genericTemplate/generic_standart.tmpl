@@ -1,0 +1,58 @@
+//go:build GCONSTRAINT
+
+package GPACKAGE
+
+// InitGTYPE creates a LoserTree from the given values.
+// A live key equal to the variant's dead sentinel still beats a dead leaf.
+//
+// If values is nil or empty, it returns (nil, 0, false).
+// Otherwise it returns the [*LoserTreeGTYPE], the index of the winning leaf, and ok.
+// Both the [*LoserTreeGTYPE] and the index are meaningful only when ok is true.
+//
+// InitGTYPE copies the input values and pads the leaves slice with dead entries to
+// the smallest power of two not less than len(values).
+// The nodes slice is twice as long as the leaves slice.
+func InitGTYPE(values []GTYPE) (t *LoserTreeGTYPE, ind Index, ok bool) {
+	return initTreeGTYPE(values, deadValGTYPE())
+}
+
+// initLeavesGTYPE initializes the leaves slice of tree
+// with the given values. Missing leaves are padded with dead.
+func (t *LoserTreeGTYPE) initLeavesGTYPE(values []GTYPE, ext int, dead GTYPE) []leafGTYPE {
+	t.leavesSlice = make([]leafGTYPE, ext)
+	leaves := t.leavesSlice
+
+	// values to []leaf
+	for i, val := range values {
+		leaves[i].v = val
+		leaves[i].alive = true
+	}
+
+	// fill with sentinels
+	for i := len(values); i < ext; i++ {
+		leaves[i].v = dead
+	}
+
+	return leaves
+}
+
+// popBattleGTYPE compares v of both leaves and checks alive of the first operand only.
+// It returns the winner and loser indices.
+//
+// Used by Pop; checking alive of the first operand keeps killed leaves from
+// winning against alive leaves.
+//
+// WARN: A dead operand j can still win on j.v < i.v because its alive flag is
+// not checked. This is safe only while the dead sentinel is greater than or
+// equal to every live key. If a dead leaf carries a smaller value (for example,
+// after Upd on an exhausted tree), Pop can return it.
+//
+// If both operands are sentinels, the winner is arbitrary.
+func popBattleGTYPE(i, j leafGTYPE, ii, ji Index) (winner, loser Index) {
+	if j.v < i.v || !i.alive {
+		return ji, ii
+	}
+
+	return ii, ji
+}
+
