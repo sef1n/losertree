@@ -4,16 +4,21 @@
 
 package losertree
 
-// initBattleFloat64 compares only the v field of each leaf and returns the
+type LoserTreeMaxValInt struct {
+	LoserTreeInt
+	dead int
+}
+
+// initBattleInt compares only the v field of each leaf and returns the
 // winner and loser indices.
 //
-// Used during InitFloat64; faster because it skips the alive check.
+// Used during InitInt; faster because it skips the alive check.
 //
-// It is safe to call only during InitFloat64, before the first Kill or Upd call.
+// It is safe to call only during InitInt, before the first Kill or Upd call.
 // Init lays out live leaves first and pads with sentinels, so a sentinel can
 // never be in the left subtree of an alive leaf. Skipping the alive check is
 // therefore harmless during construction.
-func initBattleFloat64(i, j leafFloat64, ii, ji Index) (winner, loser Index) {
+func initBattleInt(i, j leafInt, ii, ji Index) (winner, loser Index) {
 	if j.v < i.v {
 		return ji, ii
 	}

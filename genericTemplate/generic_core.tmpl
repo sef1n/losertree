@@ -23,7 +23,7 @@ func initTreeGMVTYPE(values []GTYPE, dead GTYPE) (t *LoserTreeGMVTYPE, ind Index
 	// len of lt.leaves with sentinels
 	ext := nextPowerOfTwo(len(values))
 
-	t.initLeavesGMVTYPE(values, ext, dead)
+	t.initLeavesGTYPE(values, ext, dead)
 	t.initNodes(ext)
 	winnersSlice := t.getWinners(ext)
 
