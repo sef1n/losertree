@@ -9,3 +9,6 @@ package losertree
 
 func (t treeInt) nodesPointer() *Index      { return t.nodesPtr }
 func (t treeInt) leavesPointer() *leaf[int] { return t.leavesPtr }
+
+func (t treeMaxValInt) nodesPointer() *Index      { return t.nodesPtr }
+func (t treeMaxValInt) leavesPointer() *leaf[int] { return t.leavesPtr }
