@@ -8,7 +8,7 @@
 package GPACKAGE
 
 //go:generate genny -in=generic_distinct_int.tmpl -pkg=losertree -out=../g_distinct_int.go gen "GTYPE=int GPACKAGE=losertree"
-//go:generate genny -in=generic_uniq.tmpl -pkg=losertree -out=../g_uniq_int.go gen "GTYPE=int GPACKAGE=losertree"
+//go:generate genny -in=generic_common.tmpl -pkg=losertree -out=../g_common_int.go gen "GTYPE=int GPACKAGE=losertree"
 
 //go:generate genny -in=generic_core.tmpl -pkg=losertree -out=../g_unsafe_int_core_std.go gen "GTYPE=int GMVTYPE=Int GPACKAGE=losertree GCONSTRAINT=!safe GLEAVES_CONTAINER=leavesPtr GNODES_CONTAINER=nodesPtr"
 //go:generate genny -in=generic_core.tmpl -pkg=losertree -out=../g_unsafe_int_core_mv.go gen "GTYPE=int GMVTYPE=MaxValInt GPACKAGE=losertree GCONSTRAINT=!safe GLEAVES_CONTAINER=leavesPtr GNODES_CONTAINER=nodesPtr"
@@ -23,7 +23,7 @@ package GPACKAGE
 //go:generate genny -in=generic_safe_adapters.tmpl -pkg=losertree -out=../g_safe_int_adapters.go gen "GTYPE=int GPACKAGE=losertree"
 
 //go:generate genny -in=generic_distinct_float64.tmpl -pkg=losertree -out=../g_distinct_float64.go gen "GTYPE=float64 GPACKAGE=losertree"
-//go:generate genny -in=generic_uniq.tmpl -pkg=losertree -out=../g_uniq_float64.go gen "GTYPE=float64 GPACKAGE=losertree"
+//go:generate genny -in=generic_common.tmpl -pkg=losertree -out=../g_common_float64.go gen "GTYPE=float64 GPACKAGE=losertree"
 
 //go:generate genny -in=generic_core.tmpl -pkg=losertree -out=../g_unsafe_float64_core_std.go gen "GTYPE=float64 GMVTYPE=Float64 GPACKAGE=losertree GCONSTRAINT=!safe GLEAVES_CONTAINER=leavesPtr GNODES_CONTAINER=nodesPtr"
 //go:generate genny -in=generic_core.tmpl -pkg=losertree -out=../g_unsafe_float64_core_mv.go gen "GTYPE=float64 GMVTYPE=MaxValFloat64 GPACKAGE=losertree GCONSTRAINT=!safe GLEAVES_CONTAINER=leavesPtr GNODES_CONTAINER=nodesPtr"
