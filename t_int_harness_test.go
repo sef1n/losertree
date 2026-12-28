@@ -31,13 +31,21 @@ func (t treeMaxValInt) leaves() []leaf[int] { return t.leavesSlice }
 func (t treeMaxValInt) nodes() []Index      { return t.nodesSlice }
 func (t treeMaxValInt) winnerIndex() Index  { return t.winner }
 
-// variantMaxValInt is the MaxValInt instantiation of the shared test harness.
+// variantMaxValInt is the MaxValInt instantiation of the shared test harness
+// with math.MaxInt as the exclusive upper bound.
 func variantMaxValInt() treeVariant[int] {
+	return variantMaxValIntWithMax(math.MaxInt)
+}
+
+// variantMaxValIntWithMax builds a MaxValInt harness with a custom exclusive
+// upper bound. Init cases use padding value maxVal; tests must only use live
+// keys strictly below maxVal.
+func variantMaxValIntWithMax(maxVal int) treeVariant[int] {
 	return treeVariant[int]{
 		Name: "MaxValInt",
-		Dead: math.MaxInt,
+		Dead: maxVal,
 		Init: func(values []int) (treeInternals[int], Index, bool) {
-			tree, ind, ok := InitMaxValInt(values, math.MaxInt)
+			tree, ind, ok := InitMaxValInt(values, maxVal)
 			if tree == nil {
 				return nil, ind, ok
 			}
