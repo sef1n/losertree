@@ -130,7 +130,7 @@ func (t *LoserTreeGMVTYPE) Upd(next GTYPE) {
 //
 // Kill panics if t is nil.
 func (t *LoserTreeGMVTYPE) Kill() {
-	*indLeafGTYPE(t.GLEAVES_CONTAINER, t.winner) = leafGTYPE{v: deadValGTYPE()}
+	*indLeafGTYPE(t.GLEAVES_CONTAINER, t.winner) = leafGTYPE{v: GDEAD_VAL}
 }
 
 // Pop updates the tree's winner and the path from the winning leaf to the root.

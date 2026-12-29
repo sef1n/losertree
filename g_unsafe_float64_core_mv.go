@@ -134,7 +134,7 @@ func (t *LoserTreeMaxValFloat64) Upd(next float64) {
 //
 // Kill panics if t is nil.
 func (t *LoserTreeMaxValFloat64) Kill() {
-	*indLeafFloat64(t.leavesPtr, t.winner) = leafFloat64{v: deadValFloat64()}
+	*indLeafFloat64(t.leavesPtr, t.winner) = leafFloat64{v: t.dead}
 }
 
 // Pop updates the tree's winner and the path from the winning leaf to the root.

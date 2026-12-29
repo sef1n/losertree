@@ -19,6 +19,7 @@ func InitMaxValGTYPE(values []GTYPE, maxVal GTYPE) (t *LoserTreeMaxValGTYPE, ind
 // initLeavesGTYPE initializes the leaves slice of tree
 // with the given values. Missing leaves are padded with dead.
 func (t *LoserTreeMaxValGTYPE) initLeavesGTYPE(values []GTYPE, ext int, dead GTYPE) []leafGTYPE {
+  t.dead = dead
 	t.leavesSlice = make([]leafGTYPE, ext)
 	leaves := t.leavesSlice
 

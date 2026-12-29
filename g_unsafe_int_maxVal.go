@@ -23,6 +23,7 @@ func InitMaxValInt(values []int, maxVal int) (t *LoserTreeMaxValInt, ind Index, 
 // initLeavesInt initializes the leaves slice of tree
 // with the given values. Missing leaves are padded with dead.
 func (t *LoserTreeMaxValInt) initLeavesInt(values []int, ext int, dead int) []leafInt {
+	t.dead = dead
 	t.leavesSlice = make([]leafInt, ext)
 	leaves := t.leavesSlice
 

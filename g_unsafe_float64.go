@@ -23,6 +23,7 @@ func InitMaxValFloat64(values []float64, maxVal float64) (t *LoserTreeMaxValFloa
 // initLeavesFloat64 initializes the leaves slice of tree
 // with the given values. Missing leaves are padded with dead.
 func (t *LoserTreeMaxValFloat64) initLeavesFloat64(values []float64, ext int, dead float64) []leafFloat64 {
+	t.dead = dead
 	t.leavesSlice = make([]leafFloat64, ext)
 	leaves := t.leavesSlice
 
