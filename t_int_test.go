@@ -224,7 +224,25 @@ func updCasesMaxValInt() []updCase[int] {
 	)
 }
 
+// maxValBoundCase names one custom exclusive upper bound used by the
+// MaxValInt custom-bound tests.
+type maxValBoundCase struct {
+	name   string
+	maxVal int
+}
+
+// testCasesMaxValBounds returns several exclusive upper bounds; all live keys
+// in the custom-bound cases stay strictly below maxVal.
+func testCasesMaxValBounds() []maxValBoundCase {
+	return []maxValBoundCase{
+		{name: "maxVal=100", maxVal: 100},
+		{name: "maxVal=10", maxVal: 10},
+		{name: "maxVal=4", maxVal: 4},
+	}
+}
+
 // initCasesMaxValIntCustom returns Init cases with a custom exclusive bound.
+// Padding leaves always carry maxVal, so their expected value is maxVal.
 func initCasesMaxValIntCustom(maxVal int) []initCase[int] {
 	return []initCase[int]{
 		{
@@ -267,6 +285,76 @@ func initCasesMaxValIntCustom(maxVal int) []initCase[int] {
 	}
 }
 
+// popCasesMaxValIntCustom returns merge-cycle cases with a custom bound.
+func popCasesMaxValIntCustom(maxVal int) []popCase[int] {
+	return []popCase[int]{
+		{
+			name:    "k=1 up to maxVal-1",
+			streams: [][]int{{0, maxVal - 1}},
+			want: []popStep[int]{
+				{0, 0, true},
+				{maxVal - 1, 0, true},
+				{0, 0, false},
+			},
+		},
+		{
+			name:    "k=2 merge with maxVal-1",
+			streams: [][]int{{1, maxVal - 1}, {2, 3}},
+			want: []popStep[int]{
+				{1, 0, true},
+				{2, 1, true},
+				{3, 1, true},
+				{maxVal - 1, 0, true},
+				{0, 0, false},
+			},
+		},
+		{
+			name:    "k=3 padded up to maxVal-1",
+			streams: [][]int{{0}, {maxVal - 1}, {1}},
+			want: []popStep[int]{
+				{0, 0, true},
+				{1, 2, true},
+				{maxVal - 1, 1, true},
+				{0, 0, false},
+			},
+		},
+		{
+			name:    "keys near maxVal",
+			streams: [][]int{{maxVal - 3, maxVal - 1}, {maxVal - 2}},
+			want: []popStep[int]{
+				{maxVal - 3, 0, true},
+				{maxVal - 2, 1, true},
+				{maxVal - 1, 0, true},
+				{0, 0, false},
+			},
+		},
+	}
+}
+
+// killCasesMaxValIntCustom returns Kill cases with a custom exclusive bound.
+func killCasesMaxValIntCustom(maxVal int) []killCase[int] {
+	return []killCase[int]{
+		{
+			name:     "maxVal-1 survives smaller winner kill",
+			in:       []int{0, maxVal - 1},
+			wantDead: 0,
+			wantNext: 1,
+		},
+		{
+			name:     "maxVal-1 wins after smaller winner kill",
+			in:       []int{maxVal - 1, 0},
+			wantDead: 1,
+			wantNext: 0,
+		},
+		{
+			name:     "interior values",
+			in:       []int{1, 2, 3},
+			wantDead: 0,
+			wantNext: 1,
+		},
+	}
+}
+
 // updCasesMaxValIntCustom returns Upd cases with a custom exclusive bound.
 func updCasesMaxValIntCustom(maxVal int) []updCase[int] {
 	return []updCase[int]{
@@ -287,26 +375,54 @@ func updCasesMaxValIntCustom(maxVal int) []updCase[int] {
 	}
 }
 
-// TestInitMaxValIntCustomBound exercises a maxVal different from math.MaxInt,
-// checking that padding uses maxVal and that InitMaxValInt accepts keys up to
-// maxVal-1.
+// TestInitMaxValIntCustomBound exercises several maxVal values different from
+// math.MaxInt, checking that padding uses maxVal and that InitMaxValInt accepts
+// keys up to maxVal-1.
 func TestInitMaxValIntCustomBound(t *testing.T) {
-	const maxVal = 42
-	runInitTests(t,
-		variantMaxValIntWithMax(maxVal),
-		initCasesMaxValIntCustom(maxVal),
-	)
+	for _, bc := range testCasesMaxValBounds() {
+		t.Run(bc.name, func(t *testing.T) {
+			runInitTests(t,
+				variantMaxValIntWithMax(bc.maxVal),
+				initCasesMaxValIntCustom(bc.maxVal),
+			)
+		})
+	}
 }
 
-// TestUpdMaxValIntCustomBound checks Upd/Pop with a custom exclusive bound.
-// It does not call Kill because the generated variant currently sets killed
-// leaves to deadValInt rather than the custom maxVal.
+// TestPopMaxValIntCustomBound checks merge cycles with custom bounds.
+func TestPopMaxValIntCustomBound(t *testing.T) {
+	for _, bc := range testCasesMaxValBounds() {
+		t.Run(bc.name, func(t *testing.T) {
+			runPopTests(t,
+				variantMaxValIntWithMax(bc.maxVal),
+				popCasesMaxValIntCustom(bc.maxVal),
+			)
+		})
+	}
+}
+
+// TestKillMaxValIntCustomBound exercises Kill with custom maxVal bounds.
+func TestKillMaxValIntCustomBound(t *testing.T) {
+	for _, bc := range testCasesMaxValBounds() {
+		t.Run(bc.name, func(t *testing.T) {
+			runKillTests(t,
+				variantMaxValIntWithMax(bc.maxVal),
+				killCasesMaxValIntCustom(bc.maxVal),
+			)
+		})
+	}
+}
+
+// TestUpdMaxValIntCustomBound checks Upd/Pop with custom exclusive bounds.
 func TestUpdMaxValIntCustomBound(t *testing.T) {
-	const maxVal = 42
-	runUpdTests(t,
-		variantMaxValIntWithMax(maxVal),
-		updCasesMaxValIntCustom(maxVal),
-	)
+	for _, bc := range testCasesMaxValBounds() {
+		t.Run(bc.name, func(t *testing.T) {
+			runUpdTests(t,
+				variantMaxValIntWithMax(bc.maxVal),
+				updCasesMaxValIntCustom(bc.maxVal),
+			)
+		})
+	}
 }
 
 func TestKillMaxValInt(t *testing.T) {

@@ -172,9 +172,8 @@ func runKillTests[V cmp.Ordered](t *testing.T, s treeVariant[V], cases []killCas
 			if tree.leaves()[test.wantDead].alive {
 				t.Errorf("leaf %d still alive after Kill", test.wantDead)
 			}
-			if tree.leaves()[test.wantDead].v != s.Dead {
-				t.Errorf("leaf %d v = %v, want %v",
-					test.wantDead, tree.leaves()[test.wantDead].v, s.Dead)
+			if got := tree.leaves()[test.wantDead].v; got != s.Dead {
+				t.Errorf("leaf %d v = %v, want %v", test.wantDead, got, s.Dead)
 			}
 			for i := range test.in {
 				if i == test.wantDead {
