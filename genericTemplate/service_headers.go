@@ -1,10 +1,10 @@
 // IDE-only declarations for the genny templates in this directory.
-package GPACKAGE
+package _G_PACKAGE_
 
-// GTYPE is a stand-in for the key type while editing templates in the IDE.
-// genny replaces GTYPE with the concrete type during generation, so this
+// _G_TYPE_ is a stand-in for the key type while editing templates in the IDE.
+// genny replaces _G_TYPE_ with the concrete type during generation, so this
 // alias is only for editor tooling and is not part of the generated code.
-type GTYPE = int
+type _G_TYPE_ = int
 
 // Index is an alias for int (common_types.go).
 type Index = int
@@ -15,53 +15,82 @@ type leaf[V any] struct {
 	alive bool
 }
 
-// leafGTYPE is the generated leaf alias (safe/unsafe structs templates).
-type leafGTYPE = leaf[GTYPE]
+// leaf_G_TYPE_ is the generated leaf alias (safe/unsafe structs templates).
+type leaf_G_TYPE_ = leaf[_G_TYPE_]
 
-// LoserTreeGTYPE is a superset of the safe and unsafe tree structs.
-type LoserTreeGTYPE struct {
+// LoserTree_G_TYPE_ is a superset of the safe and unsafe tree structs.
+type LoserTree_G_TYPE_ struct {
 	// unsafe variant only: cached pointers into the slices below.
 	nodesPtr  *Index
-	leavesPtr *leafGTYPE
+	leavesPtr *leaf_G_TYPE_
 
 	// both variants: slice headers keep the arrays alive.
 	nodesSlice  []Index
-	leavesSlice []leafGTYPE
+	leavesSlice []leaf_G_TYPE_
 
 	// winner is the current minimum.
 	winner Index
 }
 
+// LoserTreeMaxVal_G_TYPE_ is the MaxVal variant wrapper around the base tree
+// (generic_common.tmpl).
+type LoserTreeMaxVal_G_TYPE_ struct {
+	LoserTree_G_TYPE_
+	dead _G_TYPE_
+}
+
 // common_funcs.go
-func nextPowerOfTwo(n int) int                   { panic("stub") }
-func initNodes(ext int) []Index                  { panic("stub") }
-func initWinners(nodes []Index, ext int) []Index { panic("stub") }
+func nextPowerOfTwo(n int) int { panic("stub") }
 
 // common_unsafe_adapters.go
 func sliceNodes(s []Index) *Index    { panic("stub") }
 func indNode(s *Index, i int) *Index { panic("stub") }
 
-// generic_core.tmpl
-func InitGTYPE(values []GTYPE) (t *LoserTreeGTYPE, ind Index, ok bool) { panic("stub") }
+// generic_standart.tmpl / generic_core.tmpl
+func Init_G_TYPE_(values []_G_TYPE_) (t *LoserTree_G_TYPE_, ind Index, ok bool) { panic("stub") }
 
-func initTreeGTYPE(values []GTYPE, dead GTYPE) (t *LoserTreeGTYPE, ind Index, ok bool) {
+func initTree_G_TYPE_(values []_G_TYPE_, dead _G_TYPE_) (t *LoserTree_G_TYPE_, ind Index, ok bool) {
 	panic("stub")
 }
-func initLeavesGTYPE(values []GTYPE, ext int, dead GTYPE) []leafGTYPE { panic("stub") }
-func (t *LoserTreeGTYPE) Upd(next GTYPE)                              { panic("stub") }
-func (t *LoserTreeGTYPE) Kill()                                       { panic("stub") }
-func (t *LoserTreeGTYPE) Pop() (ind Index, ok bool)                   { panic("stub") }
-func (t *LoserTreeGTYPE) String() string                              { panic("stub") }
+
+func (t *LoserTree_G_TYPE_) initLeaves_G_TYPE_(values []_G_TYPE_, ext int, dead _G_TYPE_) []leaf_G_TYPE_ {
+	panic("stub")
+}
+func (t *LoserTree_G_TYPE_) initNodes(ext int) []Index  { panic("stub") }
+func (t *LoserTree_G_TYPE_) getWinners(ext int) []Index { panic("stub") }
+func (t *LoserTree_G_TYPE_) String() string             { panic("stub") }
+func (t *LoserTree_G_TYPE_) Upd(next _G_TYPE_)          { panic("stub") }
+func (t *LoserTree_G_TYPE_) Kill()                      { panic("stub") }
+func (t *LoserTree_G_TYPE_) Pop() (ind Index, ok bool)  { panic("stub") }
+
+// generic_maxVal.tmpl
+func InitMaxVal_G_TYPE_(values []_G_TYPE_, maxVal _G_TYPE_) (t *LoserTreeMaxVal_G_TYPE_, ind Index, ok bool) {
+	panic("stub")
+}
+
+func initTreeMaxVal_G_TYPE_(values []_G_TYPE_, dead _G_TYPE_) (t *LoserTreeMaxVal_G_TYPE_, ind Index, ok bool) {
+	panic("stub")
+}
+
+func (t *LoserTreeMaxVal_G_TYPE_) initLeaves_G_TYPE_(values []_G_TYPE_, ext int, dead _G_TYPE_) []leaf_G_TYPE_ {
+	panic("stub")
+}
+
+func popBattleMaxVal_G_TYPE_(i, j leaf_G_TYPE_, ii, ji Index) (winner, loser Index) {
+	panic("stub")
+}
 
 // generic_distinct_int.tmpl, generic_distinct_float64.tmpl
-func deadValGTYPE() GTYPE { panic("stub") }
+func deadVal_G_TYPE_() _G_TYPE_ { panic("stub") }
 
-// generic_battle.tmpl
-func initBattleGTYPE(i, j leafGTYPE, ii, ji Index) (winner, loser Index) { panic("stub") }
-func popBattleGTYPE(i, j leafGTYPE, ii, ji Index) (winner, loser Index)  { panic("stub") }
+// generic_common.tmpl
+func initBattle_G_TYPE_(i, j leaf_G_TYPE_, ii, ji Index) (winner, loser Index) { panic("stub") }
+
+// generic_standart.tmpl / generic_maxVal.tmpl
+func popBattle_G_TYPE_(i, j leaf_G_TYPE_, ii, ji Index) (winner, loser Index) { panic("stub") }
 
 // generic_unsafe_adapters.tmpl / generic_safe_adapters.tmpl
-func sliceLeavesGTYPE(s []leafGTYPE) *leafGTYPE                 { panic("stub") }
-func indLeafGTYPE(s *leafGTYPE, i int) *leafGTYPE               { panic("stub") }
-func (t *LoserTreeGTYPE) adapter_pasteLeavesPtr(ptr *leafGTYPE) { panic("stub") }
-func (t *LoserTreeGTYPE) adapter_pasteNodesPtr(ptr *Index)      { panic("stub") }
+func sliceLeaves_G_TYPE_(s []leaf_G_TYPE_) *leaf_G_TYPE_              { panic("stub") }
+func indLeaf_G_TYPE_(s *leaf_G_TYPE_, i int) *leaf_G_TYPE_            { panic("stub") }
+func (t *LoserTree_G_TYPE_) adapter_pasteLeavesPtr(ptr *leaf_G_TYPE_) { panic("stub") }
+func (t *LoserTree_G_TYPE_) adapter_pasteNodesPtr(ptr *Index)         { panic("stub") }
