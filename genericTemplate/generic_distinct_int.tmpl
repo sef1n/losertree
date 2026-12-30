@@ -1,13 +1,13 @@
-package GPACKAGE
+package _G_PACKAGE_
 
 import "math"
 
-// deadValGTYPE returns the dead sentinel, `math.MaxInt`.
+// deadVal_G_TYPE_ returns the dead sentinel, `math.MaxInt`.
 //
 // It must be greater than or equal to every live key so that a dead leaf
 // loses against an alive one. Liveness is tracked by the alive flag, so
 // `math.MaxInt` remains a valid live key: a live leaf with this value beats
 // a dead one.
-func deadValGTYPE() GTYPE {
+func deadVal_G_TYPE_() _G_TYPE_ {
 	return math.MaxInt
 }

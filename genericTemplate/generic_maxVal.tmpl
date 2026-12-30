@@ -1,26 +1,26 @@
-//go:build GCONSTRAINT
+//go:build _G_CONSTRAINT_
 
-package GPACKAGE
+package _G_PACKAGE_
 
-// InitMaxValGTYPE creates a LoserTree from the given values.
+// InitMaxVal_G_TYPE_ creates a LoserTree from the given values.
 // A live key equal to the variant's dead sentinel still beats a dead leaf.
 //
 // If values is nil or empty, it returns (nil, 0, false).
-// Otherwise it returns the [*LoserTreeMaxValGTYPE], the index of the winning leaf, and ok.
-// Both the [*LoserTreeMaxValGTYPE] and the index are meaningful only when ok is true.
+// Otherwise it returns the [*LoserTreeMaxVal_G_TYPE_], the index of the winning leaf, and ok.
+// Both the [*LoserTreeMaxVal_G_TYPE_] and the index are meaningful only when ok is true.
 //
-// InitMaxValGTYPE copies the input values and pads the leaves slice with dead entries to
+// InitMaxVal_G_TYPE_ copies the input values and pads the leaves slice with dead entries to
 // the smallest power of two not less than len(values).
 // The nodes slice is twice as long as the leaves slice.
-func InitMaxValGTYPE(values []GTYPE, maxVal GTYPE) (t *LoserTreeMaxValGTYPE, ind Index, ok bool) {
-	return initTreeMaxValGTYPE(values, maxVal)
+func InitMaxVal_G_TYPE_(values []_G_TYPE_, maxVal _G_TYPE_) (t *LoserTreeMaxVal_G_TYPE_, ind Index, ok bool) {
+	return initTreeMaxVal_G_TYPE_(values, maxVal)
 }
 
-// initLeavesGTYPE initializes the leaves slice of tree
+// initLeaves_G_TYPE_ initializes the leaves slice of tree
 // with the given values. Missing leaves are padded with dead.
-func (t *LoserTreeMaxValGTYPE) initLeavesGTYPE(values []GTYPE, ext int, dead GTYPE) []leafGTYPE {
+func (t *LoserTreeMaxVal_G_TYPE_) initLeaves_G_TYPE_(values []_G_TYPE_, ext int, dead _G_TYPE_) []leaf_G_TYPE_ {
   t.dead = dead
-	t.leavesSlice = make([]leafGTYPE, ext)
+	t.leavesSlice = make([]leaf_G_TYPE_, ext)
 	leaves := t.leavesSlice
 
 	// values to []leaf
@@ -37,14 +37,14 @@ func (t *LoserTreeMaxValGTYPE) initLeavesGTYPE(values []GTYPE, ext int, dead GTY
 	return leaves
 }
 
-// popBattleGTYPE compares v of both leaves and checks alive of the first operand only.
+// popBattle_G_TYPE_ compares v of both leaves and checks alive of the first operand only.
 // It returns the winner and loser indices.
 //
 // Used by Pop; checking alive of the first operand keeps killed leaves from
 // winning against alive leaves.
 //
 // If both operands are sentinels, the winner is arbitrary.
-func popBattleMaxValGTYPE(i, j leafGTYPE, ii, ji Index) (winner, loser Index) {
+func popBattleMaxVal_G_TYPE_(i, j leaf_G_TYPE_, ii, ji Index) (winner, loser Index) {
 	if j.v < i.v {
 		return ji, ii
 	}

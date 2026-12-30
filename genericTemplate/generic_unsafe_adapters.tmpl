@@ -1,48 +1,48 @@
 //go:build !safe
-package GPACKAGE
+package _G_PACKAGE_
 
 import "unsafe"
 
-// leafGTYPE is a participant of a [LoserTreeGTYPE].
+// leaf_G_TYPE_ is a participant of a [LoserTree_G_TYPE_].
 //
 // It is an alias for the shared leaf type instantiated with the key type,
 // so the leaf structure itself is not generated.
-type leafGTYPE = leaf[GTYPE]
+type leaf_G_TYPE_ = leaf[_G_TYPE_]
 
-// [LoserTreeGTYPE] is a tournament tree in which each internal node
+// [LoserTree_G_TYPE_] is a tournament tree in which each internal node
 // stores the index of the leaf that lost the comparison.
 // The overall winner is kept in the winner field.
-type LoserTreeGTYPE struct {
+type LoserTree_G_TYPE_ struct {
 	// nodesPtr stores the indices of leaves.
 	nodesPtr *Index
 	// leavesPtr are the comparison participants.
-	leavesPtr *leafGTYPE
+	leavesPtr *leaf_G_TYPE_
 
 	// headers of slices to prevent garbage collection.
 	nodesSlice  []Index
-	leavesSlice []leafGTYPE
+	leavesSlice []leaf_G_TYPE_
 
 	// winner is the current minimum, exposed to the caller.
 	winner Index
 }
 
-// sliceLeavesGTYPE returns a pointer to the first leaf of s.
+// sliceLeaves_G_TYPE_ returns a pointer to the first leaf of s.
 // It is equivalent to `unsafe.SliceData(s)`; the caller must keep s alive.
-func sliceLeavesGTYPE(s []leafGTYPE) *leafGTYPE {
+func sliceLeaves_G_TYPE_(s []leaf_G_TYPE_) *leaf_G_TYPE_ {
 	return unsafe.SliceData(s)
 }
 
-// indLeafGTYPE returns a pointer to the ith leaf, starting from s.
+// indLeaf_G_TYPE_ returns a pointer to the ith leaf, starting from s.
 // It is equivalent to &s[i], but skips bounds checking; the caller must keep
 // s alive and i in range.
-func indLeafGTYPE(s *leafGTYPE, i int) *leafGTYPE {
-	return (*leafGTYPE)(unsafe.Add(unsafe.Pointer(s), uintptr(i)*unsafe.Sizeof(*s)))
+func indLeaf_G_TYPE_(s *leaf_G_TYPE_, i int) *leaf_G_TYPE_ {
+	return (*leaf_G_TYPE_)(unsafe.Add(unsafe.Pointer(s), uintptr(i)*unsafe.Sizeof(*s)))
 }
 
-func (t *LoserTreeGTYPE) adapter_pasteLeavesPtr(ptr *leafGTYPE) {
+func (t *LoserTree_G_TYPE_) adapter_pasteLeavesPtr(ptr *leaf_G_TYPE_) {
 	t.leavesPtr = ptr
 }
 
-func (t *LoserTreeGTYPE) adapter_pasteNodesPtr(ptr *Index) {
+func (t *LoserTree_G_TYPE_) adapter_pasteNodesPtr(ptr *Index) {
 	t.nodesPtr = ptr
 }

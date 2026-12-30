@@ -1,8 +1,8 @@
-package GPACKAGE
+package _G_PACKAGE_
 
 import "math"
 
-// deadValGTYPE returns the dead sentinel for the float64 variant.
+// deadVal_G_TYPE_ returns the dead sentinel for the float64 variant.
 //
 // It must compare greater than or equal to every supported live key so that
 // a dead leaf loses against an alive one. The sentinel is a valid live key:
@@ -10,6 +10,6 @@ import "math"
 //
 // NaN is not supported: NaN is unordered, so a tree containing NaN has
 // undefined ordering.
-func deadValGTYPE() GTYPE {
+func deadVal_G_TYPE_() _G_TYPE_ {
 	return math.Inf(1)
 }

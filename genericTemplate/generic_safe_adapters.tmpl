@@ -1,32 +1,32 @@
 //go:build safe
-package GPACKAGE
+package _G_PACKAGE_
 
-// leafGTYPE is a participant of a [LoserTreeGTYPE].
+// leaf_G_TYPE_ is a participant of a [LoserTree_G_TYPE_].
 //
 // It is an alias for the shared leaf type instantiated with the key type,
 // so the leaf structure itself is not generated.
-type leafGTYPE = leaf[GTYPE]
+type leaf_G_TYPE_ = leaf[_G_TYPE_]
 
-// [LoserTreeGTYPE] is a tournament tree in which each internal node
+// [LoserTree_G_TYPE_] is a tournament tree in which each internal node
 // stores the index of the leaf that lost the comparison.
 // The overall winner is kept in the winner field.
-type LoserTreeGTYPE struct {
+type LoserTree_G_TYPE_ struct {
 	// headers of slices to prevent garbage collection.
 	nodesSlice  []Index
-	leavesSlice []leafGTYPE
+	leavesSlice []leaf_G_TYPE_
 
 	// winner is the current minimum, exposed to the caller.
 	winner Index
 }
 
-func sliceLeavesGTYPE(s []leafGTYPE) []leafGTYPE {
+func sliceLeaves_G_TYPE_(s []leaf_G_TYPE_) []leaf_G_TYPE_ {
 	return s
 }
 
-func indLeafGTYPE(s []leafGTYPE, i int) *leafGTYPE {
+func indLeaf_G_TYPE_(s []leaf_G_TYPE_, i int) *leaf_G_TYPE_ {
 	return &s[i]
 }
 
-func (t *LoserTreeGTYPE) adapter_pasteLeavesPtr(ptr []leafGTYPE) {}
+func (t *LoserTree_G_TYPE_) adapter_pasteLeavesPtr(ptr []leaf_G_TYPE_) {}
 
-func (t *LoserTreeGTYPE) adapter_pasteNodesPtr(ptr []Index) {}
+func (t *LoserTree_G_TYPE_) adapter_pasteNodesPtr(ptr []Index) {}
