@@ -24,11 +24,11 @@ type LoserTreeFloat64 struct {
 	winner Index
 }
 
-func sliceLeavesFloat64(s []leafFloat64) []leafFloat64 {
+func adapter_sliceLeavesFloat64(s []leafFloat64) []leafFloat64 {
 	return s
 }
 
-func indLeafFloat64(s []leafFloat64, i int) *leafFloat64 {
+func adapter_indLeafFloat64(s []leafFloat64, i int) *leafFloat64 {
 	return &s[i]
 }
 

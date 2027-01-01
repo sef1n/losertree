@@ -23,15 +23,15 @@ func initTree_G_MV_TYPE_(values []_G_TYPE_, dead _G_TYPE_) (t *LoserTree_G_MV_TY
 	// len of lt.leaves with sentinels
 	ext := nextPowerOfTwo(len(values))
 
-	t.initLeaves(values, ext, dead)
+	t.adapter_initLeaves(values, ext, dead)
 	t.initNodes(ext)
 	winnersSlice := t.getWinners(ext)
 
 	// leaves, nodes, winners are pointers in unsafe, and slices in safe versions.
 	// (service_headers.go keeps unsafe headers)
-	leaves := sliceLeaves_G_TYPE_(t.leavesSlice)
-	nodes := sliceNodes(t.nodesSlice)
-	winners := sliceNodes(winnersSlice)
+	leaves := adapter_sliceLeaves_G_TYPE_(t.leavesSlice)
+	nodes := adapter_sliceNodes(t.nodesSlice)
+	winners := adapter_sliceNodes(winnersSlice)
 
 	// doesn't do anything for safe version
 	// params types depends on build tags.
@@ -39,20 +39,20 @@ func initTree_G_MV_TYPE_(values []_G_TYPE_, dead _G_TYPE_) (t *LoserTree_G_MV_TY
 	t.adapter_pasteNodesPtr(nodes)
 
 	for p := ext - 1; p >= 1; p-- {
-		i, j := *indNode(winners, p*2), *indNode(winners, p*2+1)
-		winner, loser := initBattle_G_TYPE_(*indLeaf_G_TYPE_(leaves, i), *indLeaf_G_TYPE_(leaves, j), i, j)
+		i, j := *adapter_indNode(winners, p*2), *adapter_indNode(winners, p*2+1)
+		winner, loser := initBattle_G_TYPE_(*adapter_indLeaf_G_TYPE_(leaves, i), *adapter_indLeaf_G_TYPE_(leaves, j), i, j)
 
-		*indNode(winners, p) = winner
-		*indNode(nodes, p) = loser
+		*adapter_indNode(winners, p) = winner
+		*adapter_indNode(nodes, p) = loser
 	}
 
-	t.winner = *indNode(winners, 1)
+	t.winner = *adapter_indNode(winners, 1)
 	return t, t.winner, true
 }
 
-// initLeaves initializes the leaves slice of tree
+// adapter_initLeaves initializes the leaves slice of tree
 // with the given values. Missing leaves are padded with dead.
-func (t *LoserTree_G_MV_TYPE_) initLeaves(values []_G_TYPE_, ext int, dead _G_TYPE_) []leaf_G_TYPE_ {
+func (t *LoserTree_G_MV_TYPE_) adapter_initLeaves(values []_G_TYPE_, ext int, dead _G_TYPE_) []leaf_G_TYPE_ {
   t.assignDead(dead)
 	t.leavesSlice = make([]leaf_G_TYPE_, ext)
 	leaves := t.leavesSlice
@@ -140,7 +140,7 @@ func (t *LoserTree_G_MV_TYPE_) String() string {
 // Do not call Upd on an exhausted tree (when Pop returned ok == false).
 // Upd panics if t is nil.
 func (t *LoserTree_G_MV_TYPE_) Upd(next _G_TYPE_) {
-	indLeaf_G_TYPE_(t._G_LEAVES_CONTAINER_, t.winner).v = next
+	adapter_indLeaf_G_TYPE_(t._G_LEAVES_CONTAINER_, t.winner).v = next
 }
 
 // Kill replaces the current winning leaf with a sentinel value.
@@ -151,7 +151,7 @@ func (t *LoserTree_G_MV_TYPE_) Upd(next _G_TYPE_) {
 //
 // Kill panics if t is nil.
 func (t *LoserTree_G_MV_TYPE_) Kill() {
-	*indLeaf_G_TYPE_(t._G_LEAVES_CONTAINER_, t.winner) = leaf_G_TYPE_{v: _G_DEAD_VAL_}
+	*adapter_indLeaf_G_TYPE_(t._G_LEAVES_CONTAINER_, t.winner) = leaf_G_TYPE_{v: _G_DEAD_VAL_}
 }
 
 // Pop updates the tree's winner and the path from the winning leaf to the root.
@@ -172,14 +172,14 @@ func (t *LoserTree_G_MV_TYPE_) Pop() (ind Index, ok bool) {
 	winner := t.winner
 
 	for i := (winner + len(t.leavesSlice)) >> 1; i > 0; i >>= 1 {
-		opp := indNode(nodes, i)
+		opp := adapter_indNode(nodes, i)
 		oppI := *opp
 
 		winner, *opp = popBattle_G_TYPE_(
-			*indLeaf_G_TYPE_(leaves, winner), *indLeaf_G_TYPE_(leaves, oppI),
+			*adapter_indLeaf_G_TYPE_(leaves, winner), *adapter_indLeaf_G_TYPE_(leaves, oppI),
 			winner, oppI)
 	}
 
 	t.winner = winner
-	return winner, indLeaf_G_TYPE_(leaves, winner).alive
+	return winner, adapter_indLeaf_G_TYPE_(leaves, winner).alive
 }

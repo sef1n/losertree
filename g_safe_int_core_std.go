@@ -27,15 +27,15 @@ func initTreeInt(values []int, dead int) (t *LoserTreeInt, ind Index, ok bool) {
 	// len of lt.leaves with sentinels
 	ext := nextPowerOfTwo(len(values))
 
-	t.initLeaves(values, ext, dead)
+	t.adapter_initLeaves(values, ext, dead)
 	t.initNodes(ext)
 	winnersSlice := t.getWinners(ext)
 
 	// leaves, nodes, winners are pointers in unsafe, and slices in safe versions.
 	// (service_headers.go keeps unsafe headers)
-	leaves := sliceLeavesInt(t.leavesSlice)
-	nodes := sliceNodes(t.nodesSlice)
-	winners := sliceNodes(winnersSlice)
+	leaves := adapter_sliceLeavesInt(t.leavesSlice)
+	nodes := adapter_sliceNodes(t.nodesSlice)
+	winners := adapter_sliceNodes(winnersSlice)
 
 	// doesn't do anything for safe version
 	// params types depends on build tags.
@@ -43,20 +43,20 @@ func initTreeInt(values []int, dead int) (t *LoserTreeInt, ind Index, ok bool) {
 	t.adapter_pasteNodesPtr(nodes)
 
 	for p := ext - 1; p >= 1; p-- {
-		i, j := *indNode(winners, p*2), *indNode(winners, p*2+1)
-		winner, loser := initBattleInt(*indLeafInt(leaves, i), *indLeafInt(leaves, j), i, j)
+		i, j := *adapter_indNode(winners, p*2), *adapter_indNode(winners, p*2+1)
+		winner, loser := initBattleInt(*adapter_indLeafInt(leaves, i), *adapter_indLeafInt(leaves, j), i, j)
 
-		*indNode(winners, p) = winner
-		*indNode(nodes, p) = loser
+		*adapter_indNode(winners, p) = winner
+		*adapter_indNode(nodes, p) = loser
 	}
 
-	t.winner = *indNode(winners, 1)
+	t.winner = *adapter_indNode(winners, 1)
 	return t, t.winner, true
 }
 
-// initLeaves initializes the leaves slice of tree
+// adapter_initLeaves initializes the leaves slice of tree
 // with the given values. Missing leaves are padded with dead.
-func (t *LoserTreeInt) initLeaves(values []int, ext int, dead int) []leafInt {
+func (t *LoserTreeInt) adapter_initLeaves(values []int, ext int, dead int) []leafInt {
 	t.assignDead(dead)
 	t.leavesSlice = make([]leafInt, ext)
 	leaves := t.leavesSlice
@@ -144,7 +144,7 @@ func (t *LoserTreeInt) String() string {
 // Do not call Upd on an exhausted tree (when Pop returned ok == false).
 // Upd panics if t is nil.
 func (t *LoserTreeInt) Upd(next int) {
-	indLeafInt(t.leavesSlice, t.winner).v = next
+	adapter_indLeafInt(t.leavesSlice, t.winner).v = next
 }
 
 // Kill replaces the current winning leaf with a sentinel value.
@@ -155,7 +155,7 @@ func (t *LoserTreeInt) Upd(next int) {
 //
 // Kill panics if t is nil.
 func (t *LoserTreeInt) Kill() {
-	*indLeafInt(t.leavesSlice, t.winner) = leafInt{v: deadValInt()}
+	*adapter_indLeafInt(t.leavesSlice, t.winner) = leafInt{v: deadValInt()}
 }
 
 // Pop updates the tree's winner and the path from the winning leaf to the root.
@@ -176,14 +176,14 @@ func (t *LoserTreeInt) Pop() (ind Index, ok bool) {
 	winner := t.winner
 
 	for i := (winner + len(t.leavesSlice)) >> 1; i > 0; i >>= 1 {
-		opp := indNode(nodes, i)
+		opp := adapter_indNode(nodes, i)
 		oppI := *opp
 
 		winner, *opp = popBattleInt(
-			*indLeafInt(leaves, winner), *indLeafInt(leaves, oppI),
+			*adapter_indLeafInt(leaves, winner), *adapter_indLeafInt(leaves, oppI),
 			winner, oppI)
 	}
 
 	t.winner = winner
-	return winner, indLeafInt(leaves, winner).alive
+	return winner, adapter_indLeafInt(leaves, winner).alive
 }

@@ -31,16 +31,16 @@ type LoserTreeFloat64 struct {
 	winner Index
 }
 
-// sliceLeavesFloat64 returns a pointer to the first leaf of s.
+// adapter_sliceLeavesFloat64 returns a pointer to the first leaf of s.
 // It is equivalent to `unsafe.SliceData(s)`; the caller must keep s alive.
-func sliceLeavesFloat64(s []leafFloat64) *leafFloat64 {
+func adapter_sliceLeavesFloat64(s []leafFloat64) *leafFloat64 {
 	return unsafe.SliceData(s)
 }
 
-// indLeafFloat64 returns a pointer to the ith leaf, starting from s.
+// adapter_indLeafFloat64 returns a pointer to the ith leaf, starting from s.
 // It is equivalent to &s[i], but skips bounds checking; the caller must keep
 // s alive and i in range.
-func indLeafFloat64(s *leafFloat64, i int) *leafFloat64 {
+func adapter_indLeafFloat64(s *leafFloat64, i int) *leafFloat64 {
 	return (*leafFloat64)(unsafe.Add(unsafe.Pointer(s), uintptr(i)*unsafe.Sizeof(*s)))
 }
 

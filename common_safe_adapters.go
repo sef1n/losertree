@@ -2,14 +2,14 @@
 
 package losertree
 
-// sliceNodes returns a pointer to the first element of s.
+// adapter_sliceNodes returns a pointer to the first element of s.
 // Similar to unsafe.SliceData(s).
-func sliceNodes(s []Index) []Index {
+func adapter_sliceNodes(s []Index) []Index {
 	return s
 }
 
-// indNode returns a pointer to the ith node, starting from s.
+// adapter_indNode returns a pointer to the ith node, starting from s.
 // It is equivalent to &s[i], but skips bounds checking.
-func indNode(s []Index, i int) *Index {
+func adapter_indNode(s []Index, i int) *Index {
 	return &s[i]
 }

@@ -24,11 +24,11 @@ type LoserTreeInt struct {
 	winner Index
 }
 
-func sliceLeavesInt(s []leafInt) []leafInt {
+func adapter_sliceLeavesInt(s []leafInt) []leafInt {
 	return s
 }
 
-func indLeafInt(s []leafInt, i int) *leafInt {
+func adapter_indLeafInt(s []leafInt, i int) *leafInt {
 	return &s[i]
 }
 

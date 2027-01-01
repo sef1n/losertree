@@ -27,15 +27,15 @@ func initTreeMaxValFloat64(values []float64, dead float64) (t *LoserTreeMaxValFl
 	// len of lt.leaves with sentinels
 	ext := nextPowerOfTwo(len(values))
 
-	t.initLeaves(values, ext, dead)
+	t.adapter_initLeaves(values, ext, dead)
 	t.initNodes(ext)
 	winnersSlice := t.getWinners(ext)
 
 	// leaves, nodes, winners are pointers in unsafe, and slices in safe versions.
 	// (service_headers.go keeps unsafe headers)
-	leaves := sliceLeavesFloat64(t.leavesSlice)
-	nodes := sliceNodes(t.nodesSlice)
-	winners := sliceNodes(winnersSlice)
+	leaves := adapter_sliceLeavesFloat64(t.leavesSlice)
+	nodes := adapter_sliceNodes(t.nodesSlice)
+	winners := adapter_sliceNodes(winnersSlice)
 
 	// doesn't do anything for safe version
 	// params types depends on build tags.
@@ -43,20 +43,20 @@ func initTreeMaxValFloat64(values []float64, dead float64) (t *LoserTreeMaxValFl
 	t.adapter_pasteNodesPtr(nodes)
 
 	for p := ext - 1; p >= 1; p-- {
-		i, j := *indNode(winners, p*2), *indNode(winners, p*2+1)
-		winner, loser := initBattleFloat64(*indLeafFloat64(leaves, i), *indLeafFloat64(leaves, j), i, j)
+		i, j := *adapter_indNode(winners, p*2), *adapter_indNode(winners, p*2+1)
+		winner, loser := initBattleFloat64(*adapter_indLeafFloat64(leaves, i), *adapter_indLeafFloat64(leaves, j), i, j)
 
-		*indNode(winners, p) = winner
-		*indNode(nodes, p) = loser
+		*adapter_indNode(winners, p) = winner
+		*adapter_indNode(nodes, p) = loser
 	}
 
-	t.winner = *indNode(winners, 1)
+	t.winner = *adapter_indNode(winners, 1)
 	return t, t.winner, true
 }
 
-// initLeaves initializes the leaves slice of tree
+// adapter_initLeaves initializes the leaves slice of tree
 // with the given values. Missing leaves are padded with dead.
-func (t *LoserTreeMaxValFloat64) initLeaves(values []float64, ext int, dead float64) []leafFloat64 {
+func (t *LoserTreeMaxValFloat64) adapter_initLeaves(values []float64, ext int, dead float64) []leafFloat64 {
 	t.assignDead(dead)
 	t.leavesSlice = make([]leafFloat64, ext)
 	leaves := t.leavesSlice
@@ -144,7 +144,7 @@ func (t *LoserTreeMaxValFloat64) String() string {
 // Do not call Upd on an exhausted tree (when Pop returned ok == false).
 // Upd panics if t is nil.
 func (t *LoserTreeMaxValFloat64) Upd(next float64) {
-	indLeafFloat64(t.leavesSlice, t.winner).v = next
+	adapter_indLeafFloat64(t.leavesSlice, t.winner).v = next
 }
 
 // Kill replaces the current winning leaf with a sentinel value.
@@ -155,7 +155,7 @@ func (t *LoserTreeMaxValFloat64) Upd(next float64) {
 //
 // Kill panics if t is nil.
 func (t *LoserTreeMaxValFloat64) Kill() {
-	*indLeafFloat64(t.leavesSlice, t.winner) = leafFloat64{v: t.dead}
+	*adapter_indLeafFloat64(t.leavesSlice, t.winner) = leafFloat64{v: t.dead}
 }
 
 // Pop updates the tree's winner and the path from the winning leaf to the root.
@@ -176,14 +176,14 @@ func (t *LoserTreeMaxValFloat64) Pop() (ind Index, ok bool) {
 	winner := t.winner
 
 	for i := (winner + len(t.leavesSlice)) >> 1; i > 0; i >>= 1 {
-		opp := indNode(nodes, i)
+		opp := adapter_indNode(nodes, i)
 		oppI := *opp
 
 		winner, *opp = popBattleFloat64(
-			*indLeafFloat64(leaves, winner), *indLeafFloat64(leaves, oppI),
+			*adapter_indLeafFloat64(leaves, winner), *adapter_indLeafFloat64(leaves, oppI),
 			winner, oppI)
 	}
 
 	t.winner = winner
-	return winner, indLeafFloat64(leaves, winner).alive
+	return winner, adapter_indLeafFloat64(leaves, winner).alive
 }

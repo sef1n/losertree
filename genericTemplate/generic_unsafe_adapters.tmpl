@@ -26,16 +26,16 @@ type LoserTree_G_TYPE_ struct {
 	winner Index
 }
 
-// sliceLeaves_G_TYPE_ returns a pointer to the first leaf of s.
+// adapter_sliceLeaves_G_TYPE_ returns a pointer to the first leaf of s.
 // It is equivalent to `unsafe.SliceData(s)`; the caller must keep s alive.
-func sliceLeaves_G_TYPE_(s []leaf_G_TYPE_) *leaf_G_TYPE_ {
+func adapter_sliceLeaves_G_TYPE_(s []leaf_G_TYPE_) *leaf_G_TYPE_ {
 	return unsafe.SliceData(s)
 }
 
-// indLeaf_G_TYPE_ returns a pointer to the ith leaf, starting from s.
+// adapter_indLeaf_G_TYPE_ returns a pointer to the ith leaf, starting from s.
 // It is equivalent to &s[i], but skips bounds checking; the caller must keep
 // s alive and i in range.
-func indLeaf_G_TYPE_(s *leaf_G_TYPE_, i int) *leaf_G_TYPE_ {
+func adapter_indLeaf_G_TYPE_(s *leaf_G_TYPE_, i int) *leaf_G_TYPE_ {
 	return (*leaf_G_TYPE_)(unsafe.Add(unsafe.Pointer(s), uintptr(i)*unsafe.Sizeof(*s)))
 }
 
