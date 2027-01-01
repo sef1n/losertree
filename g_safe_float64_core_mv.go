@@ -27,7 +27,7 @@ func initTreeMaxValFloat64(values []float64, dead float64) (t *LoserTreeMaxValFl
 	// len of lt.leaves with sentinels
 	ext := nextPowerOfTwo(len(values))
 
-	t.initLeavesFloat64(values, ext, dead)
+	t.initLeaves(values, ext, dead)
 	t.initNodes(ext)
 	winnersSlice := t.getWinners(ext)
 
@@ -54,9 +54,9 @@ func initTreeMaxValFloat64(values []float64, dead float64) (t *LoserTreeMaxValFl
 	return t, t.winner, true
 }
 
-// initLeavesFloat64 initializes the leaves slice of tree
+// initLeaves initializes the leaves slice of tree
 // with the given values. Missing leaves are padded with dead.
-func (t *LoserTreeMaxValFloat64) initLeavesFloat64(values []float64, ext int, dead float64) []leafFloat64 {
+func (t *LoserTreeMaxValFloat64) initLeaves(values []float64, ext int, dead float64) []leafFloat64 {
 	t.assignDead(dead)
 	t.leavesSlice = make([]leafFloat64, ext)
 	leaves := t.leavesSlice

@@ -23,7 +23,7 @@ func initTree_G_MV_TYPE_(values []_G_TYPE_, dead _G_TYPE_) (t *LoserTree_G_MV_TY
 	// len of lt.leaves with sentinels
 	ext := nextPowerOfTwo(len(values))
 
-	t.initLeaves_G_TYPE_(values, ext, dead)
+	t.initLeaves(values, ext, dead)
 	t.initNodes(ext)
 	winnersSlice := t.getWinners(ext)
 
@@ -50,9 +50,9 @@ func initTree_G_MV_TYPE_(values []_G_TYPE_, dead _G_TYPE_) (t *LoserTree_G_MV_TY
 	return t, t.winner, true
 }
 
-// initLeaves_G_TYPE_ initializes the leaves slice of tree
+// initLeaves initializes the leaves slice of tree
 // with the given values. Missing leaves are padded with dead.
-func (t *LoserTree_G_MV_TYPE_) initLeaves_G_TYPE_(values []_G_TYPE_, ext int, dead _G_TYPE_) []leaf_G_TYPE_ {
+func (t *LoserTree_G_MV_TYPE_) initLeaves(values []_G_TYPE_, ext int, dead _G_TYPE_) []leaf_G_TYPE_ {
   t.assignDead(dead)
 	t.leavesSlice = make([]leaf_G_TYPE_, ext)
 	leaves := t.leavesSlice

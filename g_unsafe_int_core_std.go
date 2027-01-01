@@ -27,7 +27,7 @@ func initTreeInt(values []int, dead int) (t *LoserTreeInt, ind Index, ok bool) {
 	// len of lt.leaves with sentinels
 	ext := nextPowerOfTwo(len(values))
 
-	t.initLeavesInt(values, ext, dead)
+	t.initLeaves(values, ext, dead)
 	t.initNodes(ext)
 	winnersSlice := t.getWinners(ext)
 
@@ -54,9 +54,9 @@ func initTreeInt(values []int, dead int) (t *LoserTreeInt, ind Index, ok bool) {
 	return t, t.winner, true
 }
 
-// initLeavesInt initializes the leaves slice of tree
+// initLeaves initializes the leaves slice of tree
 // with the given values. Missing leaves are padded with dead.
-func (t *LoserTreeInt) initLeavesInt(values []int, ext int, dead int) []leafInt {
+func (t *LoserTreeInt) initLeaves(values []int, ext int, dead int) []leafInt {
 	t.assignDead(dead)
 	t.leavesSlice = make([]leafInt, ext)
 	leaves := t.leavesSlice
