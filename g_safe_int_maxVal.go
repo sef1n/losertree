@@ -20,25 +20,8 @@ func InitMaxValInt(values []int, maxVal int) (t *LoserTreeMaxValInt, ind Index, 
 	return initTreeMaxValInt(values, maxVal)
 }
 
-// initLeavesInt initializes the leaves slice of tree
-// with the given values. Missing leaves are padded with dead.
-func (t *LoserTreeMaxValInt) initLeavesInt(values []int, ext int, dead int) []leafInt {
+func (t *LoserTreeMaxValInt) assignDead(dead int) {
 	t.dead = dead
-	t.leavesSlice = make([]leafInt, ext)
-	leaves := t.leavesSlice
-
-	// values to []leaf
-	for i, val := range values {
-		leaves[i].v = val
-		leaves[i].alive = true
-	}
-
-	// fill with sentinels
-	for i := len(values); i < ext; i++ {
-		leaves[i].v = dead
-	}
-
-	return leaves
 }
 
 // popBattleInt compares v of both leaves and checks alive of the first operand only.

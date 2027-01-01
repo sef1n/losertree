@@ -20,25 +20,8 @@ func InitMaxValFloat64(values []float64, maxVal float64) (t *LoserTreeMaxValFloa
 	return initTreeMaxValFloat64(values, maxVal)
 }
 
-// initLeavesFloat64 initializes the leaves slice of tree
-// with the given values. Missing leaves are padded with dead.
-func (t *LoserTreeMaxValFloat64) initLeavesFloat64(values []float64, ext int, dead float64) []leafFloat64 {
+func (t *LoserTreeMaxValFloat64) assignDead(dead float64) {
 	t.dead = dead
-	t.leavesSlice = make([]leafFloat64, ext)
-	leaves := t.leavesSlice
-
-	// values to []leaf
-	for i, val := range values {
-		leaves[i].v = val
-		leaves[i].alive = true
-	}
-
-	// fill with sentinels
-	for i := len(values); i < ext; i++ {
-		leaves[i].v = dead
-	}
-
-	return leaves
 }
 
 // popBattleFloat64 compares v of both leaves and checks alive of the first operand only.

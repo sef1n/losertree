@@ -54,6 +54,27 @@ func initTreeFloat64(values []float64, dead float64) (t *LoserTreeFloat64, ind I
 	return t, t.winner, true
 }
 
+// initLeavesFloat64 initializes the leaves slice of tree
+// with the given values. Missing leaves are padded with dead.
+func (t *LoserTreeFloat64) initLeavesFloat64(values []float64, ext int, dead float64) []leafFloat64 {
+	t.assignDead(dead)
+	t.leavesSlice = make([]leafFloat64, ext)
+	leaves := t.leavesSlice
+
+	// values to []leaf
+	for i, val := range values {
+		leaves[i].v = val
+		leaves[i].alive = true
+	}
+
+	// fill with sentinels
+	for i := len(values); i < ext; i++ {
+		leaves[i].v = dead
+	}
+
+	return leaves
+}
+
 // initNodes initializes the nodes slice of tree
 // with indices of participants.
 func (t *LoserTreeFloat64) initNodes(ext int) []Index {

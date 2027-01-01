@@ -20,25 +20,7 @@ func InitInt(values []int) (t *LoserTreeInt, ind Index, ok bool) {
 	return initTreeInt(values, deadValInt())
 }
 
-// initLeavesInt initializes the leaves slice of tree
-// with the given values. Missing leaves are padded with dead.
-func (t *LoserTreeInt) initLeavesInt(values []int, ext int, dead int) []leafInt {
-	t.leavesSlice = make([]leafInt, ext)
-	leaves := t.leavesSlice
-
-	// values to []leaf
-	for i, val := range values {
-		leaves[i].v = val
-		leaves[i].alive = true
-	}
-
-	// fill with sentinels
-	for i := len(values); i < ext; i++ {
-		leaves[i].v = dead
-	}
-
-	return leaves
-}
+func (t *LoserTreeInt) assignDead(dead int) {}
 
 // popBattleInt compares v of both leaves and checks alive of the first operand only.
 // It returns the winner and loser indices.

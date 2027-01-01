@@ -16,25 +16,7 @@ func Init_G_TYPE_(values []_G_TYPE_) (t *LoserTree_G_TYPE_, ind Index, ok bool) 
 	return initTree_G_TYPE_(values, deadVal_G_TYPE_())
 }
 
-// initLeaves_G_TYPE_ initializes the leaves slice of tree
-// with the given values. Missing leaves are padded with dead.
-func (t *LoserTree_G_TYPE_) initLeaves_G_TYPE_(values []_G_TYPE_, ext int, dead _G_TYPE_) []leaf_G_TYPE_ {
-	t.leavesSlice = make([]leaf_G_TYPE_, ext)
-	leaves := t.leavesSlice
-
-	// values to []leaf
-	for i, val := range values {
-		leaves[i].v = val
-		leaves[i].alive = true
-	}
-
-	// fill with sentinels
-	for i := len(values); i < ext; i++ {
-		leaves[i].v = dead
-	}
-
-	return leaves
-}
+func (t *LoserTree_G_TYPE_) assignDead(dead _G_TYPE_) {}
 
 // popBattle_G_TYPE_ compares v of both leaves and checks alive of the first operand only.
 // It returns the winner and loser indices.
